@@ -71,8 +71,8 @@ export async function POST(request: NextRequest) {
       city: d.city,
       state: d.state || null,
       venue_name: d.venue_name || null,
-      guest_count_estimate: d.guest_count_estimate || null,
-      total_budget: d.total_budget || null,
+      guest_count: d.guest_count || null,
+      budget_total: d.budget_total || null,
       description: d.description || null,
       status: 'planning',
     })
@@ -84,40 +84,54 @@ export async function POST(request: NextRequest) {
   }
 
   // Seed budget categories if budget provided
-  if (d.total_budget && d.total_budget > 0) {
-    const allocation = getInitialBudgetAllocation(d.total_budget, d.type)
+  if (d.budget_total && d.budget_total > 0) {
+    // Fetch workspace_id (auto-created by trigger)
+    const { data: workspace } = await supabase
+      .from('event_workspaces')
+      .select('id')
+      .eq('event_id', event.id)
+      .single()
 
-    const { data: categories } = await supabase
-      .from('budget_categories')
-      .select('id, name')
+    if (workspace) {
+      const allocation = getInitialBudgetAllocation(d.budget_total, d.type)
 
-    if (categories) {
-      const items = categories
-        .filter((cat) => allocation[cat.name] !== undefined)
-        .map((cat) => ({
-          event_id: event.id,
-          category_id: cat.id,
-          name: cat.name,
-          budgeted_amount: allocation[cat.name],
-          actual_amount: 0,
-        }))
+      const { data: categories } = await supabase
+        .from('budget_categories')
+        .select('id, name')
 
-      if (items.length > 0) {
-        await supabase.from('budget_items').insert(items)
+      if (categories) {
+        const items = categories
+          .filter((cat) => allocation[cat.name] !== undefined)
+          .map((cat) => ({
+            workspace_id: workspace.id,
+            event_id: event.id,
+            budget_category_id: cat.id,
+            name: cat.name,
+            estimated_amount: allocation[cat.name],
+            actual_amount: 0,
+          }))
+
+        if (items.length > 0) {
+          await supabase.from('budget_items').insert(items)
+
+          await supabase
+            .from('event_workspaces')
+            .update({ budget_allocated: true })
+            .eq('id', workspace.id)
+        }
       }
     }
   }
 
-  // The event_workspace is auto-created by the DB trigger on event insert
-  // Fetch the created workspace id to include in response
-  const { data: workspace } = await supabase
+  // Fetch workspace id (auto-created by trigger)
+  const { data: finalWorkspace } = await supabase
     .from('event_workspaces')
     .select('id')
     .eq('event_id', event.id)
     .single()
 
   return NextResponse.json(
-    { success: true, data: { ...event, workspace_id: workspace?.id } },
+    { success: true, data: { ...event, workspace_id: finalWorkspace?.id } },
     { status: 201 }
   )
 }

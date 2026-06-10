@@ -44,8 +44,8 @@ export function CreateEventWizard() {
       city: '',
       state: '',
       venue_name: '',
-      guest_count_estimate: undefined,
-      total_budget: undefined,
+      guest_count: undefined,
+      budget_total: undefined,
       description: '',
     },
   })
@@ -240,26 +240,26 @@ export function CreateEventWizard() {
             {step === 2 && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="guest_count_estimate">Expected guests</Label>
+                  <Label htmlFor="guest_count">Expected guests</Label>
                   <Input
-                    id="guest_count_estimate"
+                    id="guest_count"
                     type="number"
                     placeholder="e.g. 200"
                     min={1}
-                    {...register('guest_count_estimate', { valueAsNumber: true })}
-                    error={errors.guest_count_estimate?.message}
+                    {...register('guest_count', { valueAsNumber: true })}
+                    error={errors.guest_count?.message}
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="total_budget">Total budget (₹)</Label>
+                  <Label htmlFor="budget_total">Total budget (₹)</Label>
                   <Input
-                    id="total_budget"
+                    id="budget_total"
                     type="number"
                     placeholder="e.g. 1500000"
                     min={0}
-                    {...register('total_budget', { valueAsNumber: true })}
-                    error={errors.total_budget?.message}
+                    {...register('budget_total', { valueAsNumber: true })}
+                    error={errors.budget_total?.message}
                   />
                   <p className="text-xs text-muted-foreground">
                     This helps vendors tailor their proposals and helps you track spending

@@ -13,15 +13,18 @@ interface EventCardProps {
     event_date: string | null
     city: string | null
     state: string | null
-    guest_count_estimate: number | null
-    total_budget: number | null
+    guest_count: number | null
+    budget_total: number | null
     status: string
     cover_image_url: string | null
     event_workspaces?: Array<{
-      budget_utilization_pct: number | null
-      tasks_completion_pct: number | null
-      vendors_confirmed_count: number | null
-      overall_health_score: number | null
+      budget_utilization_pct?: number | null
+      tasks_completion_pct?: number | null
+      vendors_confirmed?: number | null
+      vendors_confirmed_count?: number | null
+      overall_health_score?: number | null
+      tasks_completed?: number | null
+      tasks_total?: number | null
     }> | null
   }
   isPast?: boolean
@@ -101,10 +104,10 @@ export function EventCard({ event, isPast }: EventCardProps) {
                 <span>{event.city}{event.state ? `, ${event.state}` : ''}</span>
               </div>
             )}
-            {event.guest_count_estimate && (
+            {event.guest_count && (
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <Users className="h-3.5 w-3.5 shrink-0" />
-                <span>{event.guest_count_estimate.toLocaleString()} guests</span>
+                <span>{event.guest_count.toLocaleString()} guests</span>
               </div>
             )}
           </div>
@@ -126,10 +129,10 @@ export function EventCard({ event, isPast }: EventCardProps) {
             </div>
           )}
 
-          {event.total_budget && (
+          {event.budget_total && (
             <div className="flex items-center gap-1 text-xs text-muted-foreground pt-1">
               <TrendingUp className="h-3 w-3" />
-              <span>Budget: {formatCurrency(event.total_budget, 'INR', true)}</span>
+              <span>Budget: {formatCurrency(event.budget_total, 'INR', true)}</span>
             </div>
           )}
         </div>
