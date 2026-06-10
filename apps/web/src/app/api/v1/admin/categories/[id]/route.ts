@@ -1,0 +1,40 @@
+import { NextResponse, type NextRequest } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+import { z } from 'zod'
+
+const updateSchema = z.object({
+  name: z.string().min(1).max(100).optional(),
+  icon: z.string().max(10).nullable().optional(),
+  description: z.string().max(500).nullable().optional(),
+  is_active: z.boolean().optional(),
+  display_order: z.number().int().min(1).optional(),
+})
+
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+  const { data: profile } = await supabase.from('user_profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  const body = await request.json()
+  const parsed = updateSchema.safeParse(body)
+  if (!parsed.success) {
+    return NextResponse.json(
+      { success: false, error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } },
+      { status: 422 }
+    )
+  }
+
+  const { data, error } = await supabase
+    .from('vendor_categories')
+    .update(parsed.data)
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
+  return NextResponse.json({ success: true, data })
+}
