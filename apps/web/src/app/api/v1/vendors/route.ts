@@ -31,13 +31,9 @@ export async function GET(request: NextRequest) {
     .eq('is_active', true)
     .is('deleted_at', null)
 
-  // Full-text search
+  // Full-text search using generated fts column (added in migration 00002)
   if (q) {
-    query = query.textSearch(
-      'fts',
-      q.trim().split(/\s+/).join(' & '),
-      { type: 'websearch', config: 'english' }
-    )
+    query = query.textSearch('fts', q.trim(), { type: 'websearch', config: 'english' })
   }
 
   // City filter
