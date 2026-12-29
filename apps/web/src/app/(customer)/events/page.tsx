@@ -17,7 +17,7 @@ async function EventsList() {
   const { data: events } = await supabase
     .from('events')
     .select(`
-      id, name, type, event_date, city, state, guest_count_estimate,
+      id, name, type, event_date, city, state, guest_count,
       total_budget, status, cover_image_url, created_at,
       event_workspaces (
         budget_utilization_pct, tasks_completion_pct, vendors_confirmed_count,

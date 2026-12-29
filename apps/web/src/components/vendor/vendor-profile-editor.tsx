@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import type { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, Save, CheckCircle2, Globe, Instagram, Facebook, Youtube } from 'lucide-react'
+import { Loader2, Save, CheckCircle2, Globe, Camera, Users, Video } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -34,7 +35,7 @@ export function VendorProfileEditor({ vendorProfile, categories, currentMappings
   const [languages, setLanguages] = useState<string[]>(vendorProfile.languages_spoken ?? [])
   const [newLang, setNewLang] = useState('')
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<VendorProfileInput>({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<z.input<typeof vendorProfileSchema>, unknown, VendorProfileInput>({
     resolver: zodResolver(vendorProfileSchema),
     defaultValues: {
       business_name: vendorProfile.business_name,
@@ -156,15 +157,15 @@ export function VendorProfileEditor({ vendorProfile, categories, currentMappings
               <Input className="pl-9" placeholder="https://yoursite.com" {...register('website_url')} />
             </div>
             <div className="relative">
-              <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Camera className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Instagram URL" {...register('instagram_url')} />
             </div>
             <div className="relative">
-              <Facebook className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Users className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="Facebook URL" {...register('facebook_url')} />
             </div>
             <div className="relative">
-              <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Video className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input className="pl-9" placeholder="YouTube URL" {...register('youtube_url')} />
             </div>
           </div>

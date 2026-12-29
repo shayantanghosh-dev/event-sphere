@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
+import type { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Pencil, Trash2, Loader2, Star } from 'lucide-react'
 import { toast } from 'sonner'
@@ -49,7 +50,7 @@ export function VendorPackagesManager({ packages: initialPackages }: Props) {
   const [newExclusion, setNewExclusion] = useState('')
   const [selectedEventTypes, setSelectedEventTypes] = useState<string[]>([])
 
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<VendorPackageInput>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<z.input<typeof vendorPackageSchema>, unknown, VendorPackageInput>({
     resolver: zodResolver(vendorPackageSchema),
     defaultValues: { is_popular: false, event_types: [] },
   })

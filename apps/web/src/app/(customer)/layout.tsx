@@ -15,8 +15,9 @@ export default async function CustomerLayout({ children }: { children: React.Rea
     .eq('id', user.id)
     .single()
 
-  if (!profile || profile.role === 'vendor') redirect('/vendor/dashboard')
-  if (profile.role === 'admin') redirect('/admin/dashboard')
+  if (!profile || !profile.is_active || profile.is_suspended || profile.deleted_at) redirect('/suspended')
+  if (profile.role === 'vendor') redirect('/vendor/dashboard')
+  if (profile.role === 'admin') redirect('/admin')
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

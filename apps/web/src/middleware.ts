@@ -1,125 +1,57 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-
-const PUBLIC_ROUTES = [
-  '/',
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-  '/verify-email',
-  '/vendors',
-  '/categories',
-]
-
-const CUSTOMER_ROUTES = ['/dashboard', '/events', '/favorites', '/profile', '/messages']
-const VENDOR_ROUTES = ['/vendor']
-const ADMIN_ROUTES = ['/admin']
-
-function isPublicRoute(pathname: string) {
-  if (PUBLIC_ROUTES.includes(pathname)) return true
-  if (pathname.startsWith('/vendors/')) return true
-  if (pathname.startsWith('/categories/')) return true
-  if (pathname.startsWith('/api/v1/public/')) return true
-  // City/category SEO pages
-  if (/^\/[a-z-]+\/[a-z-]+/.test(pathname)) return true
-  return false
-}
+import { isPublicRoute, requiredRole, roleHome } from '@/lib/auth/routing'
 
 export async function middleware(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({ request })
-
+  let response = NextResponse.next({ request })
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll() {
-          return request.cookies.getAll()
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-          supabaseResponse = NextResponse.next({ request })
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
-          )
+        getAll: () => request.cookies.getAll(),
+        setAll(cookies) {
+          cookies.forEach(({ name, value }) => request.cookies.set(name, value))
+          response = NextResponse.next({ request })
+          cookies.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
         },
       },
     }
   )
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
+  const { data: { user } } = await supabase.auth.getUser()
   const pathname = request.nextUrl.pathname
-
-  // Allow public routes without auth
-  if (isPublicRoute(pathname)) {
-    // Redirect logged-in users away from auth pages
-    if (user && (pathname === '/login' || pathname === '/register')) {
-      const url = request.nextUrl.clone()
-      url.pathname = '/dashboard'
-      return NextResponse.redirect(url)
-    }
-    return supabaseResponse
+  const api = pathname.startsWith('/api/')
+  function withCookies(next: NextResponse) {
+    response.cookies.getAll().forEach(cookie => next.cookies.set(cookie))
+    return next
   }
-
-  // No session — redirect to login
-  if (!user) {
+  function redirect(path: string) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    url.searchParams.set('redirect', pathname)
-    return NextResponse.redirect(url)
+    url.pathname = path
+    url.search = ''
+    return withCookies(NextResponse.redirect(url))
   }
-
-  // Role-based route protection
-  const { data: profile } = await supabase
-    .from('user_profiles')
-    .select('role, is_active, is_suspended')
-    .eq('id', user.id)
-    .single()
-
-  if (!profile) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/login'
-    return NextResponse.redirect(url)
+  function denied(status: number) {
+    return withCookies(NextResponse.json({ error: status === 401 ? 'Unauthorized' : 'Forbidden' }, { status }))
   }
-
-  if (profile.is_suspended) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/suspended'
-    return NextResponse.redirect(url)
+  if (isPublicRoute(pathname, request.method)) {
+    if (user && (pathname === '/login' || pathname === '/register')) return redirect('/dashboard')
+    return response
   }
-
-  // Vendor routes require vendor role
-  if (VENDOR_ROUTES.some((r) => pathname.startsWith(r)) && profile.role !== 'vendor') {
-    const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
+  if (!user) return api ? denied(401) : redirect('/login')
+  const { data: profile } = await supabase.from('user_profiles')
+    .select('role, is_active, is_suspended, deleted_at').eq('id', user.id).single()
+  if (!profile || profile.is_active !== true || profile.is_suspended || profile.deleted_at) {
+    return api ? denied(403) : redirect('/suspended')
   }
-
-  // Admin routes require admin role
-  if (ADMIN_ROUTES.some((r) => pathname.startsWith(r)) && profile.role !== 'admin') {
-    const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
+  const role = requiredRole(pathname)
+  if (role && profile.role !== role) {
+    return api ? denied(403) : redirect(roleHome(profile.role))
   }
-
-  // Customer routes require customer role (vendors redirect to /vendor/dashboard)
-  if (CUSTOMER_ROUTES.some((r) => pathname.startsWith(r)) && profile.role === 'vendor') {
-    if (pathname === '/dashboard') {
-      const url = request.nextUrl.clone()
-      url.pathname = '/vendor/dashboard'
-      return NextResponse.redirect(url)
-    }
-  }
-
-  return supabaseResponse
+  return response
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }

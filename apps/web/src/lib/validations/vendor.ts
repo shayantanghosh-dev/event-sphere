@@ -33,6 +33,7 @@ export const vendorServiceSchema = z.object({
   inclusions: z.array(z.string()).default([]),
   exclusions: z.array(z.string()).default([]),
   category_id: z.string().uuid().optional(),
+  is_active: z.boolean().default(true),
 })
 
 export const vendorPackageSchema = z.object({

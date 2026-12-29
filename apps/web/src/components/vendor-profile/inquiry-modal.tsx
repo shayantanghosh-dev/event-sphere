@@ -26,7 +26,7 @@ export function InquiryModal({ vendor, eventId, onClose }: InquiryModalProps) {
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState<any[]>([])
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<z.input<typeof createInquirySchema>, unknown, FormValues>({
     resolver: zodResolver(createInquirySchema),
     defaultValues: {
       event_id: eventId,
@@ -45,7 +45,7 @@ export function InquiryModal({ vendor, eventId, onClose }: InquiryModalProps) {
           const e = json.data
           if (e.event_date) setValue('event_date', e.event_date)
           if (e.city) setValue('event_location', e.city)
-          if (e.guest_count_estimate) setValue('guest_count', e.guest_count_estimate)
+          if (e.guest_count) setValue('guest_count', e.guest_count)
           const subj = `Inquiry for ${e.name}`
           setValue('subject', subj)
           setValue('message', `Hi, I'm planning ${e.name} and I'd love to discuss how you can be part of it.`)

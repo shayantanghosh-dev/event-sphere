@@ -27,7 +27,7 @@ export async function sendEmail(options: EmailOptions) {
     to: options.to,
     subject: options.subject,
     html: options.html,
-    reply_to: options.replyTo,
+    replyTo: options.replyTo,
   })
 
   if (error) {

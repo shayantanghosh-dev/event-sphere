@@ -35,7 +35,7 @@ export function CreateEventWizard() {
   const [direction, setDirection] = useState(1)
   const [loading, setLoading] = useState(false)
 
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<typeof createEventSchema>, unknown, FormValues>({
     resolver: zodResolver(createEventSchema),
     defaultValues: {
       name: '',

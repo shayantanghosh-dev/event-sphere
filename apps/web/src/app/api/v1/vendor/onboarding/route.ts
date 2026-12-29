@@ -76,7 +76,6 @@ export async function POST(request: NextRequest) {
         pincode: d.pincode ?? null,
         pricing_type: d.pricing_type,
         base_price: d.base_price ?? null,
-        is_active: true,
       })
       .eq('id', existingProfile.id)
 

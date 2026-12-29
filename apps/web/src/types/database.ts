@@ -72,6 +72,7 @@ export interface Database {
           updated_at?: string
           deleted_at?: string | null
         }
+        Relationships: []
       }
       vendor_profiles: {
         Row: {
@@ -115,6 +116,7 @@ export interface Database {
           created_at: string
           updated_at: string
           deleted_at: string | null
+          fts: string | null
         }
         Insert: {
           id?: string
@@ -156,6 +158,9 @@ export interface Database {
           meta_description?: string | null
         }
         Update: Partial<Database['public']['Tables']['vendor_profiles']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_profiles_user_id_fkey"; columns: ["user_id"]; isOneToOne: true; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_categories: {
         Row: {
@@ -183,6 +188,7 @@ export interface Database {
           metadata?: Json
         }
         Update: Partial<Database['public']['Tables']['vendor_categories']['Insert']>
+        Relationships: []
       }
       events: {
         Row: {
@@ -239,8 +245,14 @@ export interface Database {
           cover_image_url?: string | null
           tags?: string[]
           metadata?: Json
+          ai_health_score?: number | null
+          ai_analyzed_at?: string | null
+          deleted_at?: string | null
         }
         Update: Partial<Database['public']['Tables']['events']['Insert']>
+        Relationships: [
+          { foreignKeyName: "events_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       inquiries: {
         Row: {
@@ -279,8 +291,16 @@ export interface Database {
           budget_range_max?: number | null
           requirements?: string | null
           status?: 'sent' | 'viewed' | 'responded' | 'negotiating' | 'accepted' | 'rejected' | 'cancelled' | 'expired'
+          viewed_at?: string | null
+          responded_at?: string | null
         }
         Update: Partial<Database['public']['Tables']['inquiries']['Insert']>
+        Relationships: [
+          { foreignKeyName: "inquiries_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "vendor_categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "inquiries_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "inquiries_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "inquiries_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       conversations: {
         Row: {
@@ -296,6 +316,7 @@ export interface Database {
           is_archived_by_vendor: boolean
           created_at: string
           updated_at: string
+          is_archived: boolean
         }
         Insert: {
           id?: string
@@ -308,8 +329,14 @@ export interface Database {
           vendor_unread?: number
           is_archived_by_customer?: boolean
           is_archived_by_vendor?: boolean
+          is_archived?: boolean
         }
         Update: Partial<Database['public']['Tables']['conversations']['Insert']>
+        Relationships: [
+          { foreignKeyName: "conversations_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "conversations_inquiry_id_fkey"; columns: ["inquiry_id"]; isOneToOne: true; referencedRelation: "inquiries"; referencedColumns: ["id"] },
+          { foreignKeyName: "conversations_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       messages: {
         Row: {
@@ -329,6 +356,7 @@ export interface Database {
           deleted_at: string | null
           created_at: string
           updated_at: string
+          metadata: Json
         }
         Insert: {
           id?: string
@@ -341,8 +369,16 @@ export interface Database {
           attachment_size?: number | null
           quotation_id?: string | null
           is_read?: boolean
+          read_at?: string | null
+          deleted_at?: string | null
+          updated_at?: string | null
+          metadata?: Json
         }
         Update: Partial<Database['public']['Tables']['messages']['Insert']>
+        Relationships: [
+          { foreignKeyName: "messages_conversation_id_fkey"; columns: ["conversation_id"]; isOneToOne: false; referencedRelation: "conversations"; referencedColumns: ["id"] },
+          { foreignKeyName: "messages_sender_id_fkey"; columns: ["sender_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       quotations: {
         Row: {
@@ -409,6 +445,15 @@ export interface Database {
           parent_quotation_id?: string | null
         }
         Update: Partial<Database['public']['Tables']['quotations']['Insert']>
+        Relationships: [
+          { foreignKeyName: "quotations_conversation_id_fkey"; columns: ["conversation_id"]; isOneToOne: false; referencedRelation: "conversations"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_inquiry_id_fkey"; columns: ["inquiry_id"]; isOneToOne: false; referencedRelation: "inquiries"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_package_id_fkey"; columns: ["package_id"]; isOneToOne: false; referencedRelation: "vendor_packages"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_parent_quotation_id_fkey"; columns: ["parent_quotation_id"]; isOneToOne: false; referencedRelation: "quotations"; referencedColumns: ["id"] },
+          { foreignKeyName: "quotations_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       bookings: {
         Row: {
@@ -458,6 +503,13 @@ export interface Database {
           status?: 'confirmed' | 'in_progress' | 'completed' | 'cancelled_by_customer' | 'cancelled_by_vendor' | 'disputed'
         }
         Update: Partial<Database['public']['Tables']['bookings']['Insert']>
+        Relationships: [
+          { foreignKeyName: "bookings_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "bookings_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "bookings_inquiry_id_fkey"; columns: ["inquiry_id"]; isOneToOne: false; referencedRelation: "inquiries"; referencedColumns: ["id"] },
+          { foreignKeyName: "bookings_quotation_id_fkey"; columns: ["quotation_id"]; isOneToOne: true; referencedRelation: "quotations"; referencedColumns: ["id"] },
+          { foreignKeyName: "bookings_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       reviews: {
         Row: {
@@ -500,8 +552,21 @@ export interface Database {
           rating_value?: number | null
           rating_punctuality?: number | null
           is_published?: boolean
+          vendor_response?: string | null
+          vendor_responded_at?: string | null
+          is_flagged?: boolean | null
+          flag_reason?: string | null
+          moderated_by?: string | null
+          moderated_at?: string | null
         }
         Update: Partial<Database['public']['Tables']['reviews']['Insert']>
+        Relationships: [
+          { foreignKeyName: "reviews_booking_id_fkey"; columns: ["booking_id"]; isOneToOne: true; referencedRelation: "bookings"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_moderated_by_fkey"; columns: ["moderated_by"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "reviews_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       notifications: {
         Row: {
@@ -534,6 +599,9 @@ export interface Database {
           email_sent?: boolean
         }
         Update: Partial<Database['public']['Tables']['notifications']['Insert']>
+        Relationships: [
+          { foreignKeyName: "notifications_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       subscription_plans: {
         Row: {
@@ -569,6 +637,7 @@ export interface Database {
           display_order?: number
         }
         Update: Partial<Database['public']['Tables']['subscription_plans']['Insert']>
+        Relationships: []
       }
       vendor_subscriptions: {
         Row: {
@@ -598,6 +667,10 @@ export interface Database {
           leads_used_this_period?: number
         }
         Update: Partial<Database['public']['Tables']['vendor_subscriptions']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_subscriptions_plan_id_fkey"; columns: ["plan_id"]; isOneToOne: false; referencedRelation: "subscription_plans"; referencedColumns: ["id"] },
+          { foreignKeyName: "vendor_subscriptions_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       event_workspaces: {
         Row: {
@@ -611,6 +684,10 @@ export interface Database {
           settings: Json
           created_at: string
           updated_at: string
+          vendors_confirmed_count: number | null
+          budget_utilization_pct: number | null
+          tasks_completion_pct: number | null
+          overall_health_score: number | null
         }
         Insert: {
           id?: string
@@ -621,8 +698,15 @@ export interface Database {
           tasks_completed?: number
           tasks_total?: number
           settings?: Json
+          vendors_confirmed_count?: number | null
+          budget_utilization_pct?: number | null
+          tasks_completion_pct?: number | null
+          overall_health_score?: number | null
         }
         Update: Partial<Database['public']['Tables']['event_workspaces']['Insert']>
+        Relationships: [
+          { foreignKeyName: "event_workspaces_event_id_fkey"; columns: ["event_id"]; isOneToOne: true; referencedRelation: "events"; referencedColumns: ["id"] },
+        ]
       }
       budget_items: {
         Row: {
@@ -658,6 +742,12 @@ export interface Database {
           notes?: string | null
         }
         Update: Partial<Database['public']['Tables']['budget_items']['Insert']>
+        Relationships: [
+          { foreignKeyName: "budget_items_budget_category_id_fkey"; columns: ["budget_category_id"]; isOneToOne: false; referencedRelation: "budget_categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "budget_items_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "budget_items_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "budget_items_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+        ]
       }
       event_tasks: {
         Row: {
@@ -690,8 +780,14 @@ export interface Database {
           is_ai_suggested?: boolean
           assigned_to?: string | null
           display_order?: number
+          completed_at?: string | null
         }
         Update: Partial<Database['public']['Tables']['event_tasks']['Insert']>
+        Relationships: [
+          { foreignKeyName: "event_tasks_assigned_to_fkey"; columns: ["assigned_to"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_tasks_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_tasks_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+        ]
       }
       event_notes: {
         Row: {
@@ -717,6 +813,11 @@ export interface Database {
           tags?: string[]
         }
         Update: Partial<Database['public']['Tables']['event_notes']['Insert']>
+        Relationships: [
+          { foreignKeyName: "event_notes_author_id_fkey"; columns: ["author_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_notes_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_notes_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+        ]
       }
       event_vendor_shortlists: {
         Row: {
@@ -740,16 +841,29 @@ export interface Database {
           ai_match_score?: number | null
         }
         Update: Partial<Database['public']['Tables']['event_vendor_shortlists']['Insert']>
+        Relationships: [
+          { foreignKeyName: "event_vendor_shortlists_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "vendor_categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_vendor_shortlists_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_vendor_shortlists_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_favorites: {
         Row: { id: string; customer_id: string; vendor_id: string; created_at: string }
         Insert: { id?: string; customer_id: string; vendor_id: string }
         Update: { id?: string }
+        Relationships: [
+          { foreignKeyName: "vendor_favorites_customer_id_fkey"; columns: ["customer_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "vendor_favorites_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_category_mappings: {
         Row: { id: string; vendor_id: string; category_id: string; is_primary: boolean; created_at: string }
         Insert: { id?: string; vendor_id: string; category_id: string; is_primary?: boolean }
         Update: { id?: string; is_primary?: boolean }
+        Relationships: [
+          { foreignKeyName: "vendor_category_mappings_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "vendor_categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "vendor_category_mappings_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_services: {
         Row: {
@@ -789,6 +903,10 @@ export interface Database {
           display_order?: number
         }
         Update: Partial<Database['public']['Tables']['vendor_services']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_services_category_id_fkey"; columns: ["category_id"]; isOneToOne: false; referencedRelation: "vendor_categories"; referencedColumns: ["id"] },
+          { foreignKeyName: "vendor_services_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_packages: {
         Row: {
@@ -830,6 +948,9 @@ export interface Database {
           service_ids?: string[]
         }
         Update: Partial<Database['public']['Tables']['vendor_packages']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_packages_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_portfolio_items: {
         Row: {
@@ -859,6 +980,9 @@ export interface Database {
           display_order?: number
         }
         Update: Partial<Database['public']['Tables']['vendor_portfolio_items']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_portfolio_items_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_availability: {
         Row: {
@@ -880,6 +1004,9 @@ export interface Database {
           booking_id?: string | null
         }
         Update: Partial<Database['public']['Tables']['vendor_availability']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_availability_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       vendor_verifications: {
         Row: {
@@ -913,6 +1040,10 @@ export interface Database {
           additional_docs?: Json
         }
         Update: Partial<Database['public']['Tables']['vendor_verifications']['Insert']>
+        Relationships: [
+          { foreignKeyName: "vendor_verifications_reviewed_by_fkey"; columns: ["reviewed_by"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "vendor_verifications_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
+        ]
       }
       audit_logs: {
         Row: {
@@ -941,16 +1072,24 @@ export interface Database {
           user_agent?: string | null
         }
         Update: never
+        Relationships: [
+          { foreignKeyName: "audit_logs_actor_id_fkey"; columns: ["actor_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
       budget_categories: {
         Row: { id: string; name: string; icon: string | null; is_default: boolean; created_at: string }
         Insert: { id?: string; name: string; icon?: string | null; is_default?: boolean }
         Update: { id?: string; name?: string; icon?: string | null; is_default?: boolean }
+        Relationships: []
       }
       review_helpful_votes: {
         Row: { id: string; review_id: string; user_id: string; created_at: string }
         Insert: { id?: string; review_id: string; user_id: string }
         Update: never
+        Relationships: [
+          { foreignKeyName: "review_helpful_votes_review_id_fkey"; columns: ["review_id"]; isOneToOne: false; referencedRelation: "reviews"; referencedColumns: ["id"] },
+          { foreignKeyName: "review_helpful_votes_user_id_fkey"; columns: ["user_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
+        ]
       }
     }
     Views: {}

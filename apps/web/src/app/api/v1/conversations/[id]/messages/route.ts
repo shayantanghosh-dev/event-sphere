@@ -5,7 +5,7 @@ import { z } from 'zod'
 const sendMessageSchema = z.object({
   content: z.string().min(1).max(5000),
   type: z.enum(['text', 'file', 'image', 'quote_ref', 'booking_ref']).default('text'),
-  metadata: z.record(z.unknown()).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
 })
 
 export async function GET(

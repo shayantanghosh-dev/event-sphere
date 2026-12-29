@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
+import type { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Pencil, Trash2, Loader2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
@@ -59,7 +60,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
   const [exclusions, setExclusions] = useState<string[]>([])
   const [newExclusion, setNewExclusion] = useState('')
 
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<VendorServiceInput>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<z.input<typeof vendorServiceSchema>, unknown, VendorServiceInput>({
     resolver: zodResolver(vendorServiceSchema),
     defaultValues: { pricing_type: 'custom_quote', is_active: true },
   })

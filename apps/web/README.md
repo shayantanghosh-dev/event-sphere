@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event Sphere (EventNest web application)
 
-## Getting Started
+Event planning, vendor discovery, inquiries, event workspaces and role-based dashboards.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
+Use Node.js 24 and pnpm 11.25.0. From `apps/web`, run `pnpm install --frozen-lockfile` and copy `.env.example` to `.env.local`. Configure a dedicated Supabase project and the exact app URL. Apply the SQL migrations in order from `packages/database/migrations`: 00001, 00002, then 00003. Do not reuse an unrelated application's database.
+
+In Supabase Authentication → URL Configuration, set the site's exact origin and allow the corresponding `/auth/callback` and `/auth/callback?next=/reset-password` URLs. Configure Google OAuth only if using an owned client; configure a verified sender in Resend only if sending transactional email. Ordinary signup can create customer and vendor accounts, not administrators. Provision an administrator through the authenticated database administrator, not through self-signup. Existing databases should review any previous administrator account grants before applying migration 00003.
+
+Run:
+
+```sh
+pnpm test
+pnpm type-check
+pnpm build
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database security regression tests
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+From `packages/database/tests`, run `npm ci` followed by `npm test`. The fixture creates a disposable embedded PostgreSQL database and a minimal synthetic Auth schema, applies the real migrations, and tests signup, profile roles, owner updates, admin moderation and vendor verification. It does not touch any connected Supabase database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment status
 
-## Learn More
+**Not production-ready yet.** The security migration and routing tests are verified, and the dependency install and database relationship types have been repaired. The existing application still has unresolved TypeScript errors and SQL/API naming mismatches in the budget, messaging, review, portfolio, inquiry and quotation workflows. Do not use `ignoreBuildErrors`, disable RLS, or deploy a partly working marketplace to the public.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Once type checking and a production build pass, test against a separate staging Supabase project with synthetic customers, vendors and administrator accounts. Verify every workflow, role/RLS boundary, recovery emails, storage buckets/policies, moderation and data retention. Then deploy `apps/web` as a Next.js project on Vercel with the required environment variables and narrowly scoped server-side credentials. Keep the repository private unless the owner chooses otherwise.

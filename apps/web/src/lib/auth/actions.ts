@@ -3,10 +3,13 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { registerSchema, loginSchema } from '@/lib/validations/auth'
 import type { RegisterInput, LoginInput } from '@/lib/validations/auth'
 
 export async function signUp(data: RegisterInput) {
+  const parsed = registerSchema.safeParse(data)
+  if (!parsed.success) return { error: 'Invalid registration details.' }
+  data = parsed.data
   const supabase = await createClient()
 
   const { error } = await supabase.auth.signUp({
@@ -29,6 +32,9 @@ export async function signUp(data: RegisterInput) {
 }
 
 export async function signIn(data: LoginInput) {
+  const parsed = loginSchema.safeParse(data)
+  if (!parsed.success) return { error: 'Invalid credentials.' }
+  data = parsed.data
   const supabase = await createClient()
 
   const { error, data: authData } = await supabase.auth.signInWithPassword({
@@ -42,25 +48,23 @@ export async function signIn(data: LoginInput) {
 
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('role, onboarding_completed, is_suspended')
+    .select('role, onboarding_completed, is_suspended, is_active, deleted_at')
     .eq('id', authData.user.id)
     .single()
 
-  if (profile?.is_suspended) {
+  if (!profile || profile.is_suspended || !profile.is_active || profile.deleted_at) {
     await supabase.auth.signOut()
     return { error: 'Your account has been suspended. Contact support.' }
   }
 
-  if (!profile?.onboarding_completed) {
+  if (profile.role === 'admin') redirect('/admin')
+
+  if (!profile.onboarding_completed) {
     redirect('/onboarding')
   }
 
   if (profile?.role === 'vendor') {
     redirect('/vendor/dashboard')
-  }
-
-  if (profile?.role === 'admin') {
-    redirect('/admin/dashboard')
   }
 
   redirect('/dashboard')
@@ -97,7 +101,7 @@ export async function resetPassword(email: string) {
   const supabase = await createClient()
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+    redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
   })
 
   if (error) {
@@ -108,6 +112,7 @@ export async function resetPassword(email: string) {
 }
 
 export async function updatePassword(password: string) {
+  if (typeof password !== 'string' || password.length < 8 || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) return { error: 'Choose at least 8 characters with an uppercase letter and a number.' }
   const supabase = await createClient()
 
   const { error } = await supabase.auth.updateUser({ password })

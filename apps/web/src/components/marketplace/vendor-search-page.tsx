@@ -23,7 +23,7 @@ interface Event {
 }
 
 interface VendorSearchPageProps {
-  event: Event
+  event?: Event
   categories: VendorCategory[]
   initialFilters: Record<string, string | string[] | undefined>
 }
@@ -58,11 +58,11 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
   const [filters, setFilters] = useState<SearchFilters>({
     q: (initialFilters.q as string) ?? '',
     category: (initialFilters.category as string) ?? '',
-    city: (initialFilters.city as string) ?? event.city,
+    city: (initialFilters.city as string) ?? event?.city ?? '',
     min_price: (initialFilters.min_price as string) ?? '',
     max_price: (initialFilters.max_price as string) ?? '',
     min_rating: (initialFilters.min_rating as string) ?? '',
-    date: (initialFilters.date as string) ?? event.event_date ?? '',
+    date: (initialFilters.date as string) ?? event?.event_date ?? '',
     verified_only: initialFilters.verified_only === 'true',
     sort: (initialFilters.sort as string) ?? 'rating',
   })
@@ -82,8 +82,8 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
 
   const clearFilters = () => {
     setFilters({
-      q: '', category: '', city: event.city, min_price: '', max_price: '',
-      min_rating: '', date: event.event_date ?? '', verified_only: false, sort: 'rating',
+      q: '', category: '', city: event?.city ?? '', min_price: '', max_price: '',
+      min_rating: '', date: event?.event_date ?? '', verified_only: false, sort: 'rating',
     })
   }
 
@@ -96,7 +96,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
     <div className="space-y-4">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold">Find Vendors for {event.name}</h1>
+        <h1 className="text-xl font-bold">{event ? `Find Vendors for ${event.name}` : 'Find event vendors'}</h1>
         <p className="text-sm text-muted-foreground">
           {total > 0 ? `${total} vendors found` : 'Browse vendors'}
           {filters.city && ` in ${filters.city}`}
@@ -248,7 +248,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
             <VendorCard
               key={vendor.id}
               vendor={vendor}
-              eventId={event.id}
+              eventId={event?.id}
               view={view}
             />
           ))}

@@ -40,7 +40,7 @@ export default async function CustomerDashboardPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">
-            Good morning, {profile?.data?.full_name?.split(' ')[0] ?? 'there'}! 👋
+            Good morning, {profile?.full_name?.split(' ')[0] ?? 'there'}! 👋
           </h1>
           <p className="text-muted-foreground mt-1">
             {upcomingEvents.length > 0

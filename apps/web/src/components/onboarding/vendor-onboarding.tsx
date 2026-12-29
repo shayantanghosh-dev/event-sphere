@@ -71,7 +71,7 @@ export function VendorOnboarding({ userId, existingVendorId, categories }: Vendo
 
   const form1 = useForm<z.infer<typeof step1Schema>>({ resolver: zodResolver(step1Schema) })
   const form2 = useForm<z.infer<typeof step2Schema>>({ resolver: zodResolver(step2Schema) })
-  const form3 = useForm<z.infer<typeof step3Schema>>({
+  const form3 = useForm<z.input<typeof step3Schema>, unknown, z.output<typeof step3Schema>>({
     resolver: zodResolver(step3Schema),
     defaultValues: { pricing_type: 'custom' },
   })

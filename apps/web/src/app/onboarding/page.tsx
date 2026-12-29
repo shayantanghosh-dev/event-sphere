@@ -16,6 +16,7 @@ export default async function OnboardingPage() {
     .single()
 
   if (!profile) redirect('/login')
+  if (profile.role === 'admin') redirect('/admin')
   if (profile.onboarding_completed) {
     redirect(profile.role === 'vendor' ? '/vendor/dashboard' : '/dashboard')
   }
