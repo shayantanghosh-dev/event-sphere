@@ -4,9 +4,9 @@ Event planning, vendor discovery, inquiries, event workspaces and role-based das
 
 ## Local development
 
-Use Node.js 24 and pnpm 11.25.0. From `apps/web`, run `pnpm install --frozen-lockfile` and copy `.env.example` to `.env.local`. Configure a dedicated Supabase project and the exact app URL. Apply the SQL migrations in order from `packages/database/migrations`: 00001, 00002, then 00003. Do not reuse an unrelated application's database.
+Use Node.js 24 and pnpm 11.25.0. From `apps/web`, run `pnpm install --frozen-lockfile` and copy `.env.example` to `.env.local`. Configure a dedicated Supabase project and the exact app URL. Apply the SQL migrations in order from `packages/database/migrations`: 00001 through 00004. Do not reuse an unrelated application's database.
 
-In Supabase Authentication → URL Configuration, set the site's exact origin and allow the corresponding `/auth/callback` and `/auth/callback?next=/reset-password` URLs. Configure Google OAuth only if using an owned client; configure a verified sender in Resend only if sending transactional email. Ordinary signup can create customer and vendor accounts, not administrators. Provision an administrator through the authenticated database administrator, not through self-signup. Existing databases should review any previous administrator account grants before applying migration 00003.
+In Supabase Authentication → URL Configuration, set the site's exact origin and allow the corresponding `/auth/callback` and `/auth/callback?next=/reset-password` URLs. Configure Google OAuth only if using an owned client; configure a verified sender in Resend only if sending transactional email. Ordinary signup can create customer and vendor accounts, not administrators. Provision an administrator through the authenticated database administrator, not through self-signup. Existing databases should review any previous administrator account grants before applying migration 00003. Migration 00004 rejects inconsistent task, note or budget workspace references; if an existing database contains mismatches, investigate and correct them before applying rather than deleting data.
 
 Run:
 
@@ -19,7 +19,7 @@ pnpm dev
 
 ## Database security regression tests
 
-From `packages/database/tests`, run `npm ci` followed by `npm test`. The fixture creates a disposable embedded PostgreSQL database and a minimal synthetic Auth schema, applies the real migrations, and tests signup, profile roles, owner updates, admin moderation and vendor verification. It does not touch any connected Supabase database.
+From `packages/database/tests`, run `npm ci` followed by `npm test`. The fixture creates a disposable embedded PostgreSQL database and a minimal synthetic Auth schema, applies the real migrations, and tests signup, profile roles, owner updates, admin moderation, vendor verification and workspace integrity. It does not touch any connected Supabase database.
 
 ## Deployment status
 

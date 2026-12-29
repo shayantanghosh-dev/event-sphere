@@ -18,6 +18,7 @@ async function ownsTask(supabase: any, eventId: string, taskId: string, userId: 
     .eq('id', taskId)
     .eq('event_id', eventId)
     .eq('events.customer_id', userId)
+    .is('events.deleted_at', null)
     .single()
   return !!data
 }
@@ -41,9 +42,11 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     )
   }
 
-  const updateData: Record<string, unknown> = { ...parsed.data }
-  if (parsed.data.status === 'done' && !('completed_at' in updateData)) {
-    updateData.completed_at = new Date().toISOString()
+  const updateData = {
+    ...parsed.data,
+    ...(parsed.data.status !== undefined
+      ? { completed_at: parsed.data.status === 'done' ? new Date().toISOString() : null }
+      : {}),
   }
 
   const { data, error } = await supabase

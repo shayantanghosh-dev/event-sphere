@@ -23,6 +23,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     .select('id')
     .eq('id', id)
     .eq('customer_id', user.id)
+    .is('deleted_at', null)
     .single()
 
   if (!event) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -48,6 +49,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     .select('id')
     .eq('id', id)
     .eq('customer_id', user.id)
+    .is('deleted_at', null)
     .single()
 
   if (!event) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -61,6 +63,13 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     )
   }
 
+  const { data: workspace } = await supabase
+    .from('event_workspaces')
+    .select('id')
+    .eq('event_id', id)
+    .single()
+  if (!workspace) return NextResponse.json({ error: 'Event workspace not found' }, { status: 404 })
+
   const { count } = await supabase
     .from('event_tasks')
     .select('*', { count: 'exact', head: true })
@@ -68,7 +77,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const { data, error } = await supabase
     .from('event_tasks')
-    .insert({ event_id: id, ...parsed.data, display_order: (count ?? 0) + 1 })
+    .insert({ workspace_id: workspace.id, event_id: id, ...parsed.data, completed_at: parsed.data.status === 'done' ? new Date().toISOString() : null, display_order: (count ?? 0) + 1 })
     .select()
     .single()
 

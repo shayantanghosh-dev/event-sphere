@@ -746,7 +746,7 @@ export interface Database {
           { foreignKeyName: "budget_items_budget_category_id_fkey"; columns: ["budget_category_id"]; isOneToOne: false; referencedRelation: "budget_categories"; referencedColumns: ["id"] },
           { foreignKeyName: "budget_items_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
           { foreignKeyName: "budget_items_vendor_id_fkey"; columns: ["vendor_id"]; isOneToOne: false; referencedRelation: "vendor_profiles"; referencedColumns: ["id"] },
-          { foreignKeyName: "budget_items_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+          { foreignKeyName: "budget_items_workspace_event_fkey"; columns: ["workspace_id", "event_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id", "event_id"] },
         ]
       }
       event_tasks: {
@@ -786,7 +786,7 @@ export interface Database {
         Relationships: [
           { foreignKeyName: "event_tasks_assigned_to_fkey"; columns: ["assigned_to"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
           { foreignKeyName: "event_tasks_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
-          { foreignKeyName: "event_tasks_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_tasks_workspace_event_fkey"; columns: ["workspace_id", "event_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id", "event_id"] },
         ]
       }
       event_notes: {
@@ -816,7 +816,7 @@ export interface Database {
         Relationships: [
           { foreignKeyName: "event_notes_author_id_fkey"; columns: ["author_id"]; isOneToOne: false; referencedRelation: "user_profiles"; referencedColumns: ["id"] },
           { foreignKeyName: "event_notes_event_id_fkey"; columns: ["event_id"]; isOneToOne: false; referencedRelation: "events"; referencedColumns: ["id"] },
-          { foreignKeyName: "event_notes_workspace_id_fkey"; columns: ["workspace_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id"] },
+          { foreignKeyName: "event_notes_workspace_event_fkey"; columns: ["workspace_id", "event_id"]; isOneToOne: false; referencedRelation: "event_workspaces"; referencedColumns: ["id", "event_id"] },
         ]
       }
       event_vendor_shortlists: {

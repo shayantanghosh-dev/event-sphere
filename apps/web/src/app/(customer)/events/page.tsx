@@ -18,7 +18,7 @@ async function EventsList() {
     .from('events')
     .select(`
       id, name, type, event_date, city, state, guest_count,
-      total_budget, status, cover_image_url, created_at,
+      budget_total, status, cover_image_url, created_at,
       event_workspaces (
         budget_utilization_pct, tasks_completion_pct, vendors_confirmed_count,
         overall_health_score

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { z } from 'zod'
 import { createInquirySchema } from '@/lib/validations/event'
 import { sendEmail, emailTemplates } from '@/lib/email/resend'
 
@@ -45,7 +46,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (eventId) query = query.eq('event_id', eventId)
-  if (status) query = query.eq('status', status)
+  if (status) {
+    const validated = z.enum(['sent', 'viewed', 'responded', 'negotiating', 'accepted', 'rejected', 'cancelled', 'expired']).safeParse(status)
+    if (!validated.success) return NextResponse.json({ error: 'Invalid inquiry status' }, { status: 400 })
+    query = query.eq('status', validated.data)
+  }
 
   const { data, error, count } = await query
 

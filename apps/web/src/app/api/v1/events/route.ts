@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createEventSchema } from '@/lib/validations/event'
+import { z } from 'zod'
 import { getInitialBudgetAllocation } from '@/lib/utils'
 
 export async function GET(request: NextRequest) {
@@ -17,8 +18,8 @@ export async function GET(request: NextRequest) {
   let query = supabase
     .from('events')
     .select(`
-      id, name, type, event_date, city, state, guest_count_estimate,
-      total_budget, status, cover_image_url, created_at,
+      id, name, type, event_date, city, state, guest_count,
+      budget_total, status, cover_image_url, created_at,
       event_workspaces (
         budget_utilization_pct, tasks_completion_pct,
         vendors_confirmed_count, overall_health_score
@@ -29,7 +30,11 @@ export async function GET(request: NextRequest) {
     .order('event_date', { ascending: true })
     .range(offset, offset + limit - 1)
 
-  if (status) query = query.eq('status', status)
+  if (status) {
+    const validated = z.enum(['planning', 'confirmed', 'completed', 'cancelled', 'archived']).safeParse(status)
+    if (!validated.success) return NextResponse.json({ error: 'Invalid event status' }, { status: 400 })
+    query = query.eq('status', validated.data)
+  }
 
   const { data, error, count } = await query
 
