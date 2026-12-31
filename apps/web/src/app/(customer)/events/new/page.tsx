@@ -15,7 +15,7 @@ export default async function NewEventPage() {
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold">Create your event</h1>
           <p className="text-muted-foreground mt-2">
-            Tell us about your event and we'll set up your workspace
+            Tell us about your event and we&apos;ll set up your workspace
           </p>
         </div>
         <CreateEventWizard />

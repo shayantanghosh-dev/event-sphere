@@ -28,7 +28,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const eventCustomerId = (item as any).event_workspaces?.events?.customer_id
+  const eventCustomerId = item.event_workspaces?.events?.customer_id
   if (eventCustomerId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await request.json().catch(() => null)
@@ -67,7 +67,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
 
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const eventCustomerId = (item as any).event_workspaces?.events?.customer_id
+  const eventCustomerId = item.event_workspaces?.events?.customer_id
   if (eventCustomerId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { error } = await supabase.from('budget_items').delete().eq('id', itemId)

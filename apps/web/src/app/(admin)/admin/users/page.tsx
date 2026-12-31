@@ -58,7 +58,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             </tr>
           </thead>
           <tbody className="divide-y">
-            {users?.map((u: any) => (
+            {users?.map((u) => (
               <tr key={u.id} className="hover:bg-muted/30 transition-colors">
                 <td className="px-4 py-3">
                   <p className="font-medium">{u.full_name}</p>

@@ -12,7 +12,7 @@ const budgetItemSchema = z.object({
   status: z.enum(['planned','quoted','booked','paid','cancelled']).default('planned'),
 }).strict()
 
-async function getWorkspaceId(supabase: any, eventId: string, userId: string): Promise<string | null> {
+async function getWorkspaceId(supabase: Awaited<ReturnType<typeof createClient>>, eventId: string, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('event_workspaces')
     .select('id, events!inner(customer_id)')

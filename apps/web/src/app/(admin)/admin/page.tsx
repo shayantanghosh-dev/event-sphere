@@ -4,7 +4,7 @@ import { formatCurrency } from '@/lib/utils'
 
 export const metadata = { title: 'Admin Dashboard — EventNest' }
 
-async function getStats(supabase: any) {
+async function getStats(supabase: Awaited<ReturnType<typeof createClient>>) {
   const [
     { count: totalUsers },
     { count: totalVendors },
@@ -75,7 +75,7 @@ export default async function AdminDashboardPage() {
             <a href="/admin/vendors" className="text-xs text-primary hover:underline">View all</a>
           </div>
           <div className="divide-y">
-            {recentVendors?.map((v: any) => (
+            {recentVendors?.map((v) => (
               <div key={v.id} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <p className="text-sm font-medium">{v.business_name}</p>
@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
             <a href="/admin/users" className="text-xs text-primary hover:underline">View all</a>
           </div>
           <div className="divide-y">
-            {recentUsers?.map((u: any) => (
+            {recentUsers?.map((u) => (
               <div key={u.id} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <p className="text-sm font-medium">{u.full_name}</p>

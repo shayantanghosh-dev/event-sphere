@@ -209,7 +209,7 @@ export default async function CustomerDashboardPage() {
             </Button>
           </div>
           <div className="space-y-2">
-            {recentMessages.map((conv: any) => (
+            {recentMessages.map((conv) => (
               <Link key={conv.id} href={`/messages/${conv.id}`}>
                 <div className="flex items-center gap-3 p-3 rounded-xl border hover:bg-muted/50 transition-colors">
                   <div className="h-9 w-9 rounded-full bg-muted flex items-center justify-center text-sm shrink-0">

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { vendorServiceSchema } from '@/lib/validations/vendor'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -11,7 +11,7 @@ async function getVendorId(supabase: any, userId: string): Promise<string | null
   return data?.id ?? null
 }
 
-async function ownsService(supabase: any, vendorId: string, serviceId: string): Promise<boolean> {
+async function ownsService(supabase: Awaited<ReturnType<typeof createClient>>, vendorId: string, serviceId: string): Promise<boolean> {
   const { data } = await supabase
     .from('vendor_services')
     .select('id')

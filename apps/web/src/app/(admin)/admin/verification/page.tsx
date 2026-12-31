@@ -34,7 +34,7 @@ export default async function AdminVerificationPage() {
       )}
 
       <div className="space-y-4">
-        {vendors?.map((v: any) => (
+        {vendors?.map((v) => (
           <div key={v.id} className="bg-card border rounded-xl p-5">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>

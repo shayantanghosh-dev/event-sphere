@@ -120,7 +120,7 @@ export default async function VendorDashboardPage() {
             </div>
           ) : (
             <ul className="divide-y">
-              {pendingInquiries.map((inq: any) => (
+              {pendingInquiries.map((inq) => (
                 <li key={inq.id}>
                   <Link
                     href={`/vendor/inquiries/${inq.id}`}
@@ -155,7 +155,7 @@ export default async function VendorDashboardPage() {
             </div>
           ) : (
             <ul className="divide-y">
-              {pendingQuotations.map((q: any) => (
+              {pendingQuotations.map((q) => (
                 <li key={q.id}>
                   <Link
                     href={`/vendor/quotations/${q.id}`}
@@ -166,7 +166,7 @@ export default async function VendorDashboardPage() {
                         {q.quote_number}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {(q.inquiries as any)?.subject} · {formatCurrency(q.total_amount, 'INR', true)}
+                        {q.inquiries?.subject} · {formatCurrency(q.total_amount, 'INR', true)}
                       </p>
                     </div>
                     <Badge variant={q.status === 'viewed' ? 'info' : 'secondary'} className="text-xs shrink-0">
@@ -191,7 +191,7 @@ export default async function VendorDashboardPage() {
             </Button>
           </div>
           <ul className="divide-y">
-            {recentReviews.map((review: any) => (
+            {recentReviews.map((review) => (
               <li key={review.id} className="px-5 py-4">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="flex">

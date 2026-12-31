@@ -247,7 +247,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
 
             {/* Inclusions */}
             <div className="space-y-2">
-              <Label>What's included</Label>
+              <Label>What&apos;s included</Label>
               <div className="flex gap-2">
                 <Input value={newInclusion} onChange={e => setNewInclusion(e.target.value)} placeholder="e.g. 8 hours of coverage" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (newInclusion.trim()) { setInclusions(p => [...p, newInclusion.trim()]); setNewInclusion('') }}}} className="flex-1" />
                 <Button type="button" variant="outline" size="sm" onClick={() => { if (newInclusion.trim()) { setInclusions(p => [...p, newInclusion.trim()]); setNewInclusion('') }}}>Add</Button>

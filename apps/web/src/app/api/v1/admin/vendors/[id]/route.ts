@@ -8,7 +8,7 @@ const updateSchema = z.object({
   is_featured: z.boolean().optional(),
 })
 
-async function requireAdmin(supabase: any, userId: string): Promise<boolean> {
+async function requireAdmin(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<boolean> {
   const { data } = await supabase
     .from('user_profiles')
     .select('role')

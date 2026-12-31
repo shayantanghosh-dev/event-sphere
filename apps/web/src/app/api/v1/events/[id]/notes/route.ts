@@ -9,7 +9,7 @@ const noteSchema = z.object({
   is_pinned: z.boolean().default(false),
 })
 
-async function getWorkspaceId(supabase: any, eventId: string, userId: string): Promise<string | null> {
+async function getWorkspaceId(supabase: Awaited<ReturnType<typeof createClient>>, eventId: string, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('event_workspaces')
     .select('id, events!inner(customer_id)')

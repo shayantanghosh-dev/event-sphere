@@ -165,7 +165,7 @@ export function CustomerOnboarding({ userId }: CustomerOnboardingProps) {
                   />
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  We'll use this only for important booking notifications. You can always update it later.
+                  We&apos;ll use this only for important booking notifications. You can always update it later.
                 </p>
               </div>
             )}

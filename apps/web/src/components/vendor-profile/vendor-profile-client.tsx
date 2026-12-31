@@ -177,7 +177,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
               <div>
                 <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Verified Vendor</p>
                 <p className="text-xs text-blue-700 dark:text-blue-300">
-                  This vendor's identity and credentials have been verified by EventNest
+                  This vendor&apos;s identity and credentials have been verified by EventNest
                 </p>
               </div>
             </div>

@@ -234,7 +234,7 @@ export function VendorProfileEditor({ vendorProfile, categories, currentMappings
 
         {/* CATEGORIES */}
         <TabsContent value="categories" className="space-y-3">
-          <p className="text-sm text-muted-foreground">Select all categories that describe your business. Click "Set primary" to choose your main category.</p>
+          <p className="text-sm text-muted-foreground">Select all categories that describe your business. Click &quot;Set primary&quot; to choose your main category.</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {categories.map(cat => {
               const sel = selectedCats.includes(cat.id)

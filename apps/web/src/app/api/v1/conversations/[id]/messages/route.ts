@@ -55,8 +55,8 @@ export async function GET(
 
   // Mark messages from the other party as read
   const unreadIds = data
-    ?.filter((m: any) => m.sender_id !== user.id && !m.read_at)
-    .map((m: any) => m.id) ?? []
+    ?.filter((m) => m.sender_id !== user.id && !m.read_at)
+    .map((m) => m.id) ?? []
 
   if (unreadIds.length > 0) {
     await supabase

@@ -49,7 +49,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       </div>
 
       <div className="space-y-3">
-        {reviews?.map((r: any) => (
+        {reviews?.map((r) => (
           <div key={r.id} className="bg-card border rounded-xl p-4">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="flex-1">

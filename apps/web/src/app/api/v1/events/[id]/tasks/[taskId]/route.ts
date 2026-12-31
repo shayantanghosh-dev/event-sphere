@@ -11,7 +11,7 @@ const updateSchema = z.object({
   category: z.string().max(100).optional(),
 })
 
-async function ownsTask(supabase: any, eventId: string, taskId: string, userId: string): Promise<boolean> {
+async function ownsTask(supabase: Awaited<ReturnType<typeof createClient>>, eventId: string, taskId: string, userId: string): Promise<boolean> {
   const { data } = await supabase
     .from('event_tasks')
     .select('id, events!inner(customer_id)')

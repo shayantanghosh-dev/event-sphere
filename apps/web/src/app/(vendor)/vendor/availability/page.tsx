@@ -35,7 +35,7 @@ export default async function VendorAvailabilityPage() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Availability</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Mark your calendar so clients know when you're free. Booked dates are set automatically.
+          Mark your calendar so clients know when you&apos;re free. Booked dates are set automatically.
         </p>
       </div>
       <VendorAvailabilityCalendar initialData={availability ?? []} />

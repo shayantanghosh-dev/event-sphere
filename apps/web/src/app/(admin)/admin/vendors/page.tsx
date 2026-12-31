@@ -68,7 +68,7 @@ export default async function AdminVendorsPage({ searchParams }: { searchParams:
             </tr>
           </thead>
           <tbody className="divide-y">
-            {vendors?.map((v: any) => (
+            {vendors?.map((v) => (
               <tr key={v.id} className="hover:bg-muted/30 transition-colors">
                 <td className="px-4 py-3">
                   <p className="font-medium">{v.business_name}</p>
