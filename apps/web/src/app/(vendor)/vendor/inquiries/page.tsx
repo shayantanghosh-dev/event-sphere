@@ -7,7 +7,7 @@ import { formatRelativeTime, formatCurrency } from '@/lib/utils'
 export const metadata = { title: 'Inquiries — EventNest Vendor' }
 
 const STATUS_COLORS: Record<string, 'default' | 'warning' | 'success' | 'destructive' | 'secondary'> = {
-  pending: 'warning',
+  sent: 'warning',
   responded: 'default',
   quoted: 'info' as any,
   accepted: 'success',
@@ -39,8 +39,8 @@ export default async function VendorInquiriesPage() {
     .eq('vendor_id', vendorProfile.id)
     .order('created_at', { ascending: false })
 
-  const pending = inquiries?.filter((i) => i.status === 'pending') ?? []
-  const others = inquiries?.filter((i) => i.status !== 'pending') ?? []
+  const pending = inquiries?.filter((i) => i.status === 'sent') ?? []
+  const others = inquiries?.filter((i) => i.status !== 'sent') ?? []
 
   return (
     <div className="p-6 max-w-4xl mx-auto">

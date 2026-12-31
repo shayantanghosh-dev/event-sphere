@@ -14,7 +14,7 @@ const STATUS_COLORS: Record<string, string> = {
   viewed: 'default',
   accepted: 'success',
   rejected: 'destructive',
-  withdrawn: 'secondary',
+  cancelled: 'secondary',
   expired: 'secondary',
 }
 
@@ -47,7 +47,7 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
   const inquiry = quotation.inquiries as any
   const event = inquiry?.events as any
   const lineItems = (quotation.line_items as any[]) ?? []
-  const isExpired = quotation.expires_at && new Date(quotation.expires_at) < new Date()
+  const isExpired = quotation.valid_until && new Date(quotation.valid_until) < new Date()
 
   return (
     <div className="p-6 max-w-3xl mx-auto">
@@ -57,7 +57,7 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
         </Link>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-xl font-bold">Quotation v{quotation.version_number}</h1>
+            <h1 className="text-xl font-bold">Quotation v{quotation.version}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">{inquiry?.subject} · {event?.name}</p>
           </div>
           <Badge variant={(STATUS_COLORS[quotation.status] ?? 'secondary') as any} className="capitalize">
@@ -68,9 +68,9 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
 
       <div className="flex gap-4 text-xs text-muted-foreground mb-6 flex-wrap">
         <div className="flex items-center gap-1"><Clock className="h-3 w-3" />Created {formatRelativeTime(quotation.created_at)}</div>
-        {quotation.expires_at && (
+        {quotation.valid_until && (
           <div className="flex items-center gap-1"><Calendar className="h-3 w-3" />
-            Expires {new Date(quotation.expires_at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
+            Expires {new Date(quotation.valid_until).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
           </div>
         )}
       </div>

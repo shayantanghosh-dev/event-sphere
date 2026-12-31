@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -10,9 +11,9 @@ async function getVendorId(supabase: any, userId: string): Promise<string | null
   return data?.id ?? null
 }
 
-async function ownsItem(supabase: any, vendorId: string, itemId: string): Promise<boolean> {
+async function ownsItem(supabase: Awaited<ReturnType<typeof createClient>>, vendorId: string, itemId: string): Promise<boolean> {
   const { data } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('id')
     .eq('id', itemId)
     .eq('vendor_id', vendorId)
@@ -33,17 +34,20 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
 
-  const body = await request.json()
-  const allowed = ['title', 'description', 'event_type', 'is_featured', 'display_order']
-  const updateData: Record<string, unknown> = {}
-  for (const key of allowed) {
-    if (key in body) updateData[key] = body[key]
-  }
+  const parsed = z.object({
+    title: z.string().max(200).nullable().optional(),
+    description: z.string().max(2000).nullable().optional(),
+    event_type: z.string().max(100).nullable().optional(),
+    is_featured: z.boolean().optional(),
+    display_order: z.number().int().min(0).optional(),
+  }).strict().safeParse(await request.json().catch(() => null))
+  if (!parsed.success || Object.keys(parsed.data).length === 0) return NextResponse.json({success: false, error: 'Invalid portfolio update'}, {status: 422})
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
-    .update(updateData)
+    .from('vendor_portfolio_items')
+    .update(parsed.data)
     .eq('id', id)
+    .eq('vendor_id', vendorId)
     .select()
     .single()
 
@@ -66,25 +70,28 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
 
   // Fetch media_url to delete from storage
   const { data: item } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('media_url')
     .eq('id', id)
     .single()
 
   const { error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .delete()
     .eq('id', id)
+    .eq('vendor_id', vendorId)
 
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
 
   // Best-effort: delete from storage
   if (item?.media_url) {
-    const url = new URL(item.media_url)
-    const pathParts = url.pathname.split('/object/public/portfolio/')
-    if (pathParts.length > 1) {
-      await supabase.storage.from('portfolio').remove([pathParts[1]])
-    }
+    try {
+      const url = new URL(item.media_url)
+      const pathParts = url.pathname.split('/object/public/portfolio/')
+      if (pathParts.length > 1 && pathParts[1].startsWith(`${vendorId}/`) && supabase.storage.from('portfolio').getPublicUrl(pathParts[1]).data.publicUrl === item.media_url) {
+        await supabase.storage.from('portfolio').remove([pathParts[1]])
+      }
+    } catch { /* Invalid legacy URL; the database item is already deleted. */ }
   }
 
   return NextResponse.json({ success: true })

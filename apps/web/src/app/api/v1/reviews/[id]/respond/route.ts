@@ -21,7 +21,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!vendorProfile) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
 
   const { data: review } = await supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .select('id, vendor_id, vendor_response')
     .eq('id', id)
     .eq('vendor_id', vendorProfile.id)
@@ -40,12 +40,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const { data, error } = await supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .update({
       vendor_response: parsed.data.response,
       vendor_responded_at: new Date().toISOString(),
     })
     .eq('id', id)
+    .eq('vendor_id', vendorProfile.id)
+    .is('vendor_response', null)
     .select()
     .single()
 

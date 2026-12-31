@@ -21,13 +21,14 @@ export default async function VendorReviewsPage() {
   if (!vendorProfile) redirect('/vendor/onboarding')
 
   const { data: reviews } = await supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .select(`
       *,
-      reviewer:user_profiles!vendor_reviews_reviewer_id_fkey (full_name, avatar_url)
+      reviewer:user_profiles!reviews_customer_id_fkey (full_name, avatar_url)
     `)
     .eq('vendor_id', vendorProfile.id)
-    .eq('status', 'published')
+    .eq('is_published', true)
+    .eq('is_flagged', false)
     .order('created_at', { ascending: false })
 
   const pending = reviews?.filter(r => !r.vendor_response) ?? []

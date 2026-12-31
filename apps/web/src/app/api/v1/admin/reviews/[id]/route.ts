@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const updateSchema = z.object({
-  status: z.enum(['published', 'hidden', 'flagged', 'pending']),
+  status: z.enum(['published', 'hidden', 'flagged']),
 })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -30,8 +30,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const { data, error } = await supabase
-    .from('vendor_reviews')
-    .update({ status: parsed.data.status })
+    .from('reviews')
+    .update({ is_published: parsed.data.status === 'published', is_flagged: parsed.data.status === 'flagged', moderated_by: user.id, moderated_at: new Date().toISOString() })
     .eq('id', id)
     .select()
     .single()

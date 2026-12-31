@@ -11,19 +11,21 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   const supabase = await createClient()
 
   let query = supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .select(`
-      id, rating, title, content, status, created_at,
-      reviewer:user_profiles!vendor_reviews_reviewer_id_fkey (full_name),
+      id, rating, title, content, is_published, is_flagged, created_at,
+      reviewer:user_profiles!reviews_customer_id_fkey (full_name),
       vendor_profiles (business_name)
     `)
     .order('created_at', { ascending: false })
     .limit(50)
 
-  if (status) query = query.eq('status', status)
-  else query = query.in('status', ['published', 'pending', 'flagged'])
+  if (status === 'published') query = query.eq('is_published', true).eq('is_flagged', false)
+  else if (status === 'flagged') query = query.eq('is_flagged', true)
+  else if (status === 'hidden') query = query.eq('is_published', false).eq('is_flagged', false)
 
-  const { data: reviews } = await query
+  const { data } = await query
+  const reviews = data?.map(r => ({ ...r, status: r.is_flagged ? 'flagged' : r.is_published ? 'published' : 'hidden' }))
 
   return (
     <div className="p-8">
@@ -33,7 +35,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
       </div>
 
       <div className="flex gap-2 mb-6">
-        {[['', 'All'], ['published', 'Published'], ['pending', 'Pending'], ['flagged', 'Flagged'], ['hidden', 'Hidden']].map(([val, label]) => (
+        {[['', 'All'], ['published', 'Published'], ['flagged', 'Flagged'], ['hidden', 'Hidden']].map(([val, label]) => (
           <a
             key={val}
             href={val ? `/admin/reviews?status=${val}` : '/admin/reviews'}

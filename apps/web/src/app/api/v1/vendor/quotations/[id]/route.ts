@@ -76,10 +76,14 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'Only draft quotations can be sent' }, { status: 400 })
   }
 
+  if (parsed.data.status === 'withdrawn' && !['draft', 'sent', 'viewed', 'negotiating'].includes(quotation.status)) return NextResponse.json({error: 'Quotation cannot be withdrawn in its current status'}, {status: 409})
+
   const { data: updated, error } = await supabase
     .from('quotations')
-    .update({ status: parsed.data.status, sent_at: parsed.data.status === 'sent' ? new Date().toISOString() : undefined })
+    .update({ status: parsed.data.status === 'withdrawn' ? 'cancelled' : 'sent' })
     .eq('id', id)
+    .eq('vendor_id', vendorId)
+    .eq('status', quotation.status)
     .select()
     .single()
 

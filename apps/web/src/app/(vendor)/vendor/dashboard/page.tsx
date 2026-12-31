@@ -29,7 +29,7 @@ export default async function VendorDashboardPage() {
       .from('inquiries')
       .select('id, subject, status, created_at, events(name, type), customer_id')
       .eq('vendor_id', vendorProfile.id)
-      .eq('status', 'pending')
+      .in('status', ['sent', 'viewed'])
       .order('created_at', { ascending: false })
       .limit(5),
 
@@ -43,7 +43,7 @@ export default async function VendorDashboardPage() {
 
     supabase
       .from('reviews')
-      .select('id, rating, title, body, created_at, events(name)')
+      .select('id, rating, title, content, created_at, events(name)')
       .eq('vendor_id', vendorProfile.id)
       .order('created_at', { ascending: false })
       .limit(3),
@@ -205,8 +205,8 @@ export default async function VendorDashboardPage() {
                   <span className="text-xs text-muted-foreground">{formatRelativeTime(review.created_at)}</span>
                 </div>
                 {review.title && <p className="text-sm font-medium">{review.title}</p>}
-                {review.body && (
-                  <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{review.body}</p>
+                {review.content && (
+                  <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{review.content}</p>
                 )}
               </li>
             ))}
