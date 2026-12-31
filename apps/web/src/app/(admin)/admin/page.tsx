@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { Users, Store, Calendar, Star, AlertCircle, TrendingUp } from 'lucide-react'
-import { formatCurrency } from '@/lib/utils'
 
 export const metadata = { title: 'Admin Dashboard — EventNest' }
 
@@ -8,21 +7,21 @@ async function getStats(supabase: Awaited<ReturnType<typeof createClient>>) {
   const [
     { count: totalUsers },
     { count: totalVendors },
-    { count: pendingVerification },
+    { count: unverifiedVendors },
     { count: totalEvents },
     { count: totalBookings },
-    { count: pendingReviews },
+    { count: flaggedReviews },
     { count: totalReviews },
   ] = await Promise.all([
     supabase.from('user_profiles').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
     supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }).eq('verification_status', 'pending'),
+    supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }).eq('is_verified', false),
     supabase.from('events').select('*', { count: 'exact', head: true }).is('deleted_at', null),
     supabase.from('bookings').select('*', { count: 'exact', head: true }),
-    supabase.from('vendor_reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-    supabase.from('vendor_reviews').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('is_flagged', true),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('is_published', true).eq('is_flagged', false),
   ])
-  return { totalUsers, totalVendors, pendingVerification, totalEvents, totalBookings, pendingReviews, totalReviews }
+  return { totalUsers, totalVendors, unverifiedVendors, totalEvents, totalBookings, flaggedReviews, totalReviews }
 }
 
 export default async function AdminDashboardPage() {
@@ -31,13 +30,13 @@ export default async function AdminDashboardPage() {
 
   const { data: recentVendors } = await supabase
     .from('vendor_profiles')
-    .select('id, business_name, city, verification_status, created_at, is_active')
+    .select('id, business_name, city, is_verified, created_at, is_active')
     .order('created_at', { ascending: false })
     .limit(5)
 
   const { data: recentUsers } = await supabase
     .from('user_profiles')
-    .select('id, full_name, email, role, created_at')
+    .select('id, full_name, role, created_at')
     .order('created_at', { ascending: false })
     .limit(5)
 
@@ -46,8 +45,8 @@ export default async function AdminDashboardPage() {
     { label: 'Vendors', value: stats.totalVendors ?? 0, icon: Store, color: 'text-violet-500' },
     { label: 'Events', value: stats.totalEvents ?? 0, icon: Calendar, color: 'text-emerald-500' },
     { label: 'Bookings', value: stats.totalBookings ?? 0, icon: TrendingUp, color: 'text-amber-500' },
-    { label: 'Reviews', value: stats.totalReviews ?? 0, icon: Star, color: 'text-orange-500' },
-    { label: 'Pending verification', value: stats.pendingVerification ?? 0, icon: AlertCircle, color: 'text-red-500' },
+    { label: 'Published reviews', value: stats.totalReviews ?? 0, icon: Star, color: 'text-orange-500' },
+    { label: 'Unverified vendors', value: stats.unverifiedVendors ?? 0, icon: AlertCircle, color: 'text-red-500' },
   ]
 
   return (
@@ -82,11 +81,10 @@ export default async function AdminDashboardPage() {
                   <p className="text-xs text-muted-foreground">{v.city}</p>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  v.verification_status === 'verified' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
-                  v.verification_status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
+                  v.is_verified ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
                   'bg-muted text-muted-foreground'
                 }`}>
-                  {v.verification_status ?? 'unverified'}
+                  {v.is_verified ? 'Verified' : 'Unverified'}
                 </span>
               </div>
             ))}
@@ -104,7 +102,7 @@ export default async function AdminDashboardPage() {
               <div key={u.id} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <p className="text-sm font-medium">{u.full_name}</p>
-                  <p className="text-xs text-muted-foreground">{u.email}</p>
+                  <p className="text-xs text-muted-foreground">{new Date(u.created_at).toLocaleDateString('en-IN')}</p>
                 </div>
                 <span className="text-xs capitalize text-muted-foreground">{u.role}</span>
               </div>
