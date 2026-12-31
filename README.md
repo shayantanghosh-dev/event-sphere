@@ -5,7 +5,7 @@ A work-in-progress marketplace designed around an event workspace. Customers can
 
 ## Status
 
-**Under development — not a production service.** The repository remains private. Isolated routing and database regression tests cover selected security controls, but the existing web application has unresolved type and schema/API mismatches. No live production deployment should be advertised until the build, authenticated workflows and a dedicated staging database are verified.
+**Under development — not a production service.** The repository remains private. Isolated routing and database regression tests cover selected security controls and atomic quotation acceptance. The TypeScript gate passed after resolving the schema/API mismatches; lint remains a release blocker. No live production deployment should be advertised until the build, authenticated workflows and a dedicated staging database are verified.
 
 ## Architecture
 
@@ -50,6 +50,7 @@ npm test
 ## Release gate
 
 - Pass routing, migration/security, lint, type-check and production build tests.
+- Test quotation creation, sending, withdrawal, duplicate acceptance and booking transaction boundaries on a dedicated Supabase database.
 - Verify customer, vendor and administrator ownership and RLS boundaries.
 - Test sign-up, confirmation, sign-in, password recovery, storage and email with synthetic accounts only.
 - Verify mobile layouts, keyboard navigation and accessible forms.
