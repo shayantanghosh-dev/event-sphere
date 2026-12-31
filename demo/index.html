@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#253d37"><meta name="description" content="Event Sphere event planning workspace — manage budgets, tasks and vendor shortlists using a fictional event."><title>Event Sphere | Planning workspace</title><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<aside class="sidebar"><a class="brand" href="#overview"><span class="mark">ES</span><span>Event Sphere<small>PLANNING STUDIO</small></span></a>
+<p class="nav-title">Workspace</p><nav aria-label="Workspace"><a href="#overview" data-page="overview">Overview</a><a href="#tasks" data-page="tasks">Tasks <span id="task-count"></span></a><a href="#budget" data-page="budget">Budget</a><a href="#vendors" data-page="vendors">Vendor directory</a><a href="#notes" data-page="notes">Notes</a></nav>
+<div class="side-bottom"><p>Sample workspace</p><small>Changes stay in this browser. No real bookings or payments.</small><button id="reset" class="quiet">Reset sample</button></div></aside>
+<div class="content"><header class="top"><span>Event planning <span class="slash">/</span> <span id="crumb">Overview</span></span><a href="https://github.com/shayantanghosh-dev/event-sphere" target="_blank" rel="noopener noreferrer">Source code</a></header>
+<main id="main" tabindex="-1"><div class="intro"><div><p class="eyebrow">YOUR EVENT WORKSPACE</p><h1 id="page-title">Overview</h1><p id="page-description"></p></div><span class="status-tag">Synthetic demo</span></div><div id="view"></div><p id="status" class="live" role="status" aria-live="polite"></p></main><footer>Event Sphere · A portfolio event-planning demonstration</footer></div>
+</div>
+<dialog id="confirm-dialog"><h2>Reset sample workspace?</h2><p>Your local demo changes will be removed.</p><form method="dialog"><button value="cancel" class="secondary">Cancel</button><button value="confirm">Reset demo</button></form></dialog>
+</body></html>
