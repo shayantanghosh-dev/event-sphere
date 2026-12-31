@@ -82,7 +82,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The service-role key stays server-only. Configure Auth callbacks and email in the dedicated project. The full-stack deployment is not provisioned yet; actual email, production RLS, vendor mutations and admin workflow verification require that infrastructure. Do not use real event or customer data in public demos.
+The service-role key stays server-only. Configure Auth callbacks and email in the dedicated project. The full-stack deployment is not provisioned yet; actual email, production RLS, vendor mutations and admin workflow verification require that infrastructure. The existing full-stack source is not release-ready: its local Node 24 check on 31 December 2026 passed the three authentication-routing tests, but TypeScript reported 83 errors and ESLint reported 121 errors. The main unresolved issues are schema mismatches for reviews, vendor portfolios, quotation states, budgets and notes. Do not deploy the server application by ignoring type or lint errors. The isolated static portfolio deployment does not execute these routes. Do not use real event or customer data in public demos.
 
 ## Verification
 
