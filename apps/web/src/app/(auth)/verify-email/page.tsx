@@ -16,7 +16,7 @@ export default function VerifyEmailPage() {
         The link expires in 24 hours.
       </p>
       <p className="text-xs text-muted-foreground mb-8">
-        Can't find it? Check your spam or junk folder.
+        Can&apos;t find it? Check your spam or junk folder.
       </p>
       <Button variant="outline" asChild>
         <Link href="/login">Back to login</Link>

@@ -243,7 +243,7 @@ export function VendorPackagesManager({ packages: initialPackages }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>What's included</Label>
+              <Label>What&apos;s included</Label>
               <div className="flex gap-2">
                 <Input
                   value={newInclusion}
@@ -265,7 +265,7 @@ export function VendorPackagesManager({ packages: initialPackages }: Props) {
             </div>
 
             <div className="space-y-2">
-              <Label>What's not included</Label>
+              <Label>What&apos;s not included</Label>
               <div className="flex gap-2">
                 <Input
                   value={newExclusion}

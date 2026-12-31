@@ -6,7 +6,7 @@ const statusUpdateSchema = z.object({
   status: z.enum(['sent', 'withdrawn']),
 })
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -50,52 +50,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
-  const vendorId = await getVendorId(supabase, user.id)
-  if (!vendorId) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
-
-  const { data: quotation } = await supabase
-    .from('quotations')
-    .select('id, vendor_id, status, customer_id, inquiry_id')
-    .eq('id', id)
-    .eq('vendor_id', vendorId)
-    .single()
-
-  if (!quotation) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  const body = await request.json()
-  const parsed = statusUpdateSchema.safeParse(body)
-  if (!parsed.success) {
-    return NextResponse.json(
-      { success: false, error: { code: 'VALIDATION_ERROR', details: parsed.error.flatten() } },
-      { status: 422 }
-    )
-  }
-
-  if (quotation.status !== 'draft' && parsed.data.status === 'sent') {
-    return NextResponse.json({ error: 'Only draft quotations can be sent' }, { status: 400 })
-  }
-
-  const { data: updated, error } = await supabase
-    .from('quotations')
-    .update({ status: parsed.data.status, sent_at: parsed.data.status === 'sent' ? new Date().toISOString() : undefined })
-    .eq('id', id)
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
-
-  if (parsed.data.status === 'sent') {
-    await supabase.from('notifications').insert({
-      user_id: quotation.customer_id,
-      type: 'quotation_sent',
-      title: 'Quotation sent',
-      body: 'The vendor has sent you a quotation',
-      resource_type: 'quotation',
-      resource_id: id,
-      action_url: `/events`,
-    })
-  }
-
-  return NextResponse.json({ success: true, data: updated })
+  const parsed = statusUpdateSchema.safeParse(await request.json().catch(() => null))
+  if (!z.string().uuid().safeParse(id).success || !parsed.success) return NextResponse.json({ error: 'Invalid quotation status' }, { status: 422 })
+  const { data, error } = await supabase.rpc('transition_vendor_quotation', { p_id: id, p_action: parsed.data.status === 'sent' ? 'send' : 'withdraw' })
+  if (error) return NextResponse.json({ success: false, error: 'Unable to update quotation status' }, { status: error.code === '42501' ? 404 : error.code === '22023' ? 409 : 500 })
+  return NextResponse.json({ success: true, data })
 }

@@ -4,8 +4,8 @@ import { z } from 'zod'
 
 const sendMessageSchema = z.object({
   content: z.string().min(1).max(5000),
-  type: z.enum(['text', 'file', 'image', 'quote_ref', 'booking_ref']).default('text'),
-  metadata: z.record(z.string(), z.unknown()).optional(),
+  type: z.enum(['text', 'file', 'image', 'document']).default('text'),
+  metadata: z.record(z.string(), z.json()).optional(),
 })
 
 export async function GET(
@@ -30,7 +30,8 @@ export async function GET(
 
   const { searchParams } = new URL(request.url)
   const before = searchParams.get('before') // cursor-based pagination
-  const limit = Math.min(parseInt(searchParams.get('limit') ?? '50', 10), 100)
+  const requestedLimit = Number(searchParams.get('limit') ?? '50')
+  const limit = Number.isSafeInteger(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit,100) : 50
 
   let query = supabase
     .from('messages')
@@ -54,8 +55,8 @@ export async function GET(
 
   // Mark messages from the other party as read
   const unreadIds = data
-    ?.filter((m: any) => m.sender_id !== user.id && !m.read_at)
-    .map((m: any) => m.id) ?? []
+    ?.filter((m) => m.sender_id !== user.id && !m.read_at)
+    .map((m) => m.id) ?? []
 
   if (unreadIds.length > 0) {
     await supabase
@@ -98,7 +99,7 @@ export async function POST(
     )
   }
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
   const parsed = sendMessageSchema.safeParse(body)
 
   if (!parsed.success) {
@@ -113,7 +114,7 @@ export async function POST(
     .insert({
       conversation_id: id,
       sender_id: user.id,
-      type: parsed.data.type,
+      type: parsed.data.type === 'file' ? 'document' : parsed.data.type,
       content: parsed.data.content,
       metadata: parsed.data.metadata ?? null,
     })

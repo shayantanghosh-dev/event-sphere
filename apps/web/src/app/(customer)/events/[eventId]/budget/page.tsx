@@ -26,13 +26,15 @@ export default async function BudgetPage({ params }: { params: Promise<{ eventId
     .eq('event_id', eventId)
     .order('created_at')
 
+  const { data: categories } = await supabase.from('budget_categories').select('id, name').order('name')
+
   return (
     <div className="p-6 max-w-4xl mx-auto">
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Budget</h1>
         <p className="text-sm text-muted-foreground mt-1">{event.name}</p>
       </div>
-      <BudgetManager eventId={eventId} totalBudget={event.budget_total ?? 0} items={items ?? []} />
+      <BudgetManager eventId={eventId} totalBudget={event.budget_total ?? 0} items={items ?? []} categories={categories ?? []} />
     </div>
   )
 }

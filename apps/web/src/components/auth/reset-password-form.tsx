@@ -57,7 +57,7 @@ export function ResetPasswordForm() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Set a new password</h1>
         <p className="text-muted-foreground text-sm mt-2">
-          Choose a strong password you haven't used before.
+          Choose a strong password you haven&apos;t used before.
         </p>
       </div>
 

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
-import { VendorProfileClient } from '@/components/vendor-profile/vendor-profile-client'
+import { VendorProfileClient, type PublicVendorProfile } from '@/components/vendor-profile/vendor-profile-client'
 
 interface PageProps {
   params: Promise<{ slug: string }>
@@ -47,7 +47,7 @@ export default async function VendorProfilePage({ params, searchParams }: PagePr
 
   if (!res.ok) notFound()
 
-  const { data: vendor } = await res.json()
+  const { data: vendor } = await res.json() as { data: PublicVendorProfile }
 
   // JSON-LD structured data
   const jsonLd = {
@@ -78,7 +78,7 @@ export default async function VendorProfilePage({ params, searchParams }: PagePr
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <VendorProfileClient vendor={vendor} eventId={eventId} />
     </>

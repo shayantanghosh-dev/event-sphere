@@ -14,7 +14,7 @@ interface Note {
   id: string
   title: string | null
   content: string
-  color: string
+  tags: string[]
   is_pinned: boolean
   created_at: string
   updated_at: string
@@ -59,7 +59,7 @@ export function NotesManager({ eventId, notes: initialNotes }: Props) {
     setEditNote(note)
     setTitle(note.title ?? '')
     setContent(note.content)
-    setColor(note.color)
+    setColor((note.tags.find(t => t.startsWith('color:'))?.slice(6) ?? 'default'))
     setShowForm(true)
   }
 
@@ -75,7 +75,7 @@ export function NotesManager({ eventId, notes: initialNotes }: Props) {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: title || undefined, content, color }),
+        body: JSON.stringify({ title: title || null, content, color }),
       })
       const json = await res.json()
       if (!res.ok || !json.success) { toast.error('Failed to save'); return }
@@ -139,8 +139,11 @@ export function NotesManager({ eventId, notes: initialNotes }: Props) {
         {notes.map(note => (
           <div
             key={note.id}
-            className={`break-inside-avoid rounded-xl border p-4 ${colorClass(note.color)} cursor-pointer hover:shadow-sm transition-shadow`}
+            className={`break-inside-avoid rounded-xl border p-4 ${colorClass((note.tags.find(t => t.startsWith('color:'))?.slice(6) ?? 'default'))} cursor-pointer hover:shadow-sm transition-shadow`}
             onClick={() => openEdit(note)}
+            onKeyDown={e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openEdit(note) } }}
+            tabIndex={0}
+            aria-label={`Edit note ${note.title ?? ""}`}
           >
             <div className="flex items-start justify-between gap-2 mb-2">
               <div className="flex-1 min-w-0">
@@ -148,11 +151,11 @@ export function NotesManager({ eventId, notes: initialNotes }: Props) {
                 <p className="text-sm whitespace-pre-wrap line-clamp-6">{note.content}</p>
               </div>
               <div className="flex gap-1 shrink-0" onClick={e => e.stopPropagation()}>
-                <button onClick={() => togglePin(note)} className="p-1 rounded hover:bg-black/5">
+                <button aria-label={note.is_pinned ? "Unpin note" : "Pin note"} onClick={() => togglePin(note)} className="p-1 rounded hover:bg-black/5">
                   {note.is_pinned ? <Pin className="h-3.5 w-3.5 text-primary" /> : <PinOff className="h-3.5 w-3.5 text-muted-foreground" />}
                 </button>
                 <button
-                  onClick={() => deleteNote(note.id)}
+                  aria-label="Delete note" onClick={() => deleteNote(note.id)}
                   disabled={deletingId === note.id}
                   className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
                 >
@@ -186,6 +189,8 @@ export function NotesManager({ eventId, notes: initialNotes }: Props) {
                     type="button"
                     onClick={() => setColor(c.value)}
                     className={`w-7 h-7 rounded-full border-2 ${c.class} ${color === c.value ? 'border-primary' : 'border-border'}`}
+                    aria-label={c.label}
+                    aria-pressed={color === c.value}
                     title={c.label}
                   />
                 ))}

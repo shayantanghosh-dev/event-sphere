@@ -44,13 +44,13 @@ export async function GET(request: NextRequest) {
   }
 
   // Attach last message and unread count
-  const conversations = data?.map((conv: any) => {
-    const msgs: any[] = conv.messages ?? []
+  const conversations = data?.map((conv) => {
+    const msgs = conv.messages ?? []
     const lastMessage = msgs.sort(
-      (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     )[0] ?? null
     const unreadCount = msgs.filter(
-      (m: any) => m.sender_id !== user.id && !m.read_at
+      (m) => m.sender_id !== user.id && !m.read_at
     ).length
 
     return {

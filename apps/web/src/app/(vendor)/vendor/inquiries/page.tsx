@@ -1,18 +1,14 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { Badge } from '@/components/ui/badge'
+import { Badge, type BadgeProps } from '@/components/ui/badge'
 import { formatRelativeTime, formatCurrency } from '@/lib/utils'
 
 export const metadata = { title: 'Inquiries — EventNest Vendor' }
 
-const STATUS_COLORS: Record<string, 'default' | 'warning' | 'success' | 'destructive' | 'secondary'> = {
-  pending: 'warning',
-  responded: 'default',
-  quoted: 'info' as any,
-  accepted: 'success',
-  declined: 'destructive',
-  expired: 'secondary',
+const STATUS_COLORS: Record<string, NonNullable<BadgeProps['variant']>> = {
+  sent: 'warning', viewed: 'info', responded: 'default', negotiating: 'info',
+  accepted: 'success', rejected: 'destructive', cancelled: 'secondary', expired: 'secondary',
 }
 
 export default async function VendorInquiriesPage() {
@@ -39,8 +35,8 @@ export default async function VendorInquiriesPage() {
     .eq('vendor_id', vendorProfile.id)
     .order('created_at', { ascending: false })
 
-  const pending = inquiries?.filter((i) => i.status === 'pending') ?? []
-  const others = inquiries?.filter((i) => i.status !== 'pending') ?? []
+  const pending = inquiries?.filter((i) => i.status === 'sent') ?? []
+  const others = inquiries?.filter((i) => i.status !== 'sent') ?? []
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -57,7 +53,7 @@ export default async function VendorInquiriesPage() {
             New ({pending.length})
           </h2>
           <div className="space-y-3">
-            {pending.map((inq: any) => (
+            {pending.map((inq) => (
               <InquiryRow key={inq.id} inquiry={inq} />
             ))}
           </div>
@@ -70,7 +66,7 @@ export default async function VendorInquiriesPage() {
             All inquiries
           </h2>
           <div className="space-y-3">
-            {others.map((inq: any) => (
+            {others.map((inq) => (
               <InquiryRow key={inq.id} inquiry={inq} />
             ))}
           </div>
@@ -87,7 +83,7 @@ export default async function VendorInquiriesPage() {
   )
 }
 
-function InquiryRow({ inquiry }: { inquiry: any }) {
+function InquiryRow({ inquiry }: { inquiry: { id: string; subject: string; status: string; created_at: string; event_date: string | null; guest_count: number | null; budget_range_min: number | null; budget_range_max: number | null; events: { name: string; city: string | null } | null; customer: { full_name: string } | null } }) {
   return (
     <Link href={`/vendor/inquiries/${inquiry.id}`}>
       <div className="bg-card border rounded-xl p-4 hover:shadow-sm transition-shadow flex items-start gap-4">

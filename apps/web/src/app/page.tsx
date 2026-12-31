@@ -103,7 +103,7 @@ export default async function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
           <div className="text-center max-w-4xl mx-auto">
             <Badge variant="brand" className="mb-6 px-4 py-1.5">
-              🇮🇳 Built for India's event industry
+              🇮🇳 Built for India&apos;s event industry
             </Badge>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
@@ -170,7 +170,7 @@ export default async function LandingPage() {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Everything you need, nothing you don't</h2>
+            <h2 className="text-3xl font-bold mb-4">Everything you need, nothing you don&apos;t</h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
               EventNest gives you a complete toolkit to plan any event — from intimate gatherings to
               grand celebrations.

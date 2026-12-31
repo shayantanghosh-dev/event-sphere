@@ -3,13 +3,13 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const noteSchema = z.object({
-  title: z.string().max(200).optional(),
+  title: z.string().max(200).nullable().optional(),
   content: z.string().min(1).max(10000),
-  color: z.string().max(20).default('default'),
+  color: z.enum(['default','yellow','blue','green','pink']).default('default'),
   is_pinned: z.boolean().default(false),
 })
 
-async function getWorkspaceId(supabase: any, eventId: string, userId: string): Promise<string | null> {
+async function getWorkspaceId(supabase: Awaited<ReturnType<typeof createClient>>, eventId: string, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('event_workspaces')
     .select('id, events!inner(customer_id)')
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const workspaceId = await getWorkspaceId(supabase, id, user.id)
   if (!workspaceId) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
   const parsed = noteSchema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json(
@@ -57,9 +57,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     )
   }
 
+  const { color, ...fields } = parsed.data
   const { data, error } = await supabase
     .from('event_notes')
-    .insert({ workspace_id: workspaceId, event_id: id, author_id: user.id, ...parsed.data })
+    .insert({ workspace_id: workspaceId, event_id: id, author_id: user.id, ...fields, tags: [`color:${color}`] })
     .select()
     .single()
 

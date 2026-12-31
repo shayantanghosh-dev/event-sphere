@@ -12,7 +12,7 @@ function slugify(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
 }
 
-async function requireAdmin(supabase: any, userId: string): Promise<boolean> {
+async function requireAdmin(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<boolean> {
   const { data } = await supabase.from('user_profiles').select('role').eq('id', userId).single()
   return data?.role === 'admin'
 }

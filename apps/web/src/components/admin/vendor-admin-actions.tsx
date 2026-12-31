@@ -45,21 +45,21 @@ export function VendorAdminActions({ vendorId, currentStatus, isActive, isFeatur
           className="text-emerald-600 hover:text-emerald-700"
           title="Verify"
           disabled={!!loading}
-          onClick={() => update({ verification_status: 'verified' }, 'verify')}
+          onClick={() => update({ is_verified: true }, 'verify')}
         >
           {loading === 'verify' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5" />}
         </Button>
       )}
-      {currentStatus !== 'rejected' && (
+      {currentStatus === 'verified' && (
         <Button
           size="icon-sm"
           variant="ghost"
           className="text-destructive hover:text-destructive"
-          title="Reject"
+          title="Revoke verification"
           disabled={!!loading}
-          onClick={() => update({ verification_status: 'rejected' }, 'reject')}
+          onClick={() => update({ is_verified: false }, 'unverify')}
         >
-          {loading === 'reject' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
+          {loading === 'unverify' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
         </Button>
       )}
       <Button

@@ -10,7 +10,7 @@ CREATE SCHEMA auth;
 CREATE TABLE auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULLIF(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 GRANT USAGE ON SCHEMA auth TO anon,authenticated;`)
-for (const f of ['00001_initial_schema.sql','00002_fts_column_and_fixes.sql','00003_protect_account_roles.sql','00004_workspace_integrity.sql']) {
+for (const f of ['00001_initial_schema.sql','00002_fts_column_and_fixes.sql','00003_protect_account_roles.sql','00004_workspace_integrity.sql','00005_atomic_quotation_workflows.sql']) {
  try { await db.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8')); console.log('Migration applied:',f) }
  catch(e){console.error('Migration failed:',f,e.message,e.code,e.position);throw e}
 }
@@ -65,4 +65,21 @@ assert.equal((await db.query("SELECT id FROM public.events WHERE id=$1",[event2]
 await assert.rejects(db.query("INSERT INTO public.event_tasks(workspace_id,event_id,title) VALUES($1,$2,'wrong workspace')",[workspace2,event1]),e=>e.code==='23503')
 await assert.rejects(db.query("SELECT public.recalculate_workspace_stats($1)",[workspace2]),e=>e.code==='42501')
 console.log('PASS: workspace creation, task statistics, cross-customer event isolation, workspace integrity and definer function restriction')
+// Quotation state progression must use the transactional functions, not arbitrary row updates.
+await db.exec("RESET ROLE; GRANT SELECT, INSERT, UPDATE ON public.quotations, public.conversations, public.bookings, public.notifications TO authenticated; GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO authenticated")
+const inquiry=(await db.query("INSERT INTO public.inquiries(event_id,customer_id,vendor_id,subject,message,event_date) VALUES($1,$2,$3,'Booking test','Synthetic request',CURRENT_DATE+7) RETURNING id",[event1,a,vendor])).rows[0].id
+const conversation=(await db.query("INSERT INTO public.conversations(inquiry_id,customer_id,vendor_id) VALUES($1,$2,$3) RETURNING id",[inquiry,a,v])).rows[0].id
+await db.exec('SET ROLE authenticated')
+await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[v])
+const q=(await db.query("INSERT INTO public.quotations(inquiry_id,conversation_id,vendor_id,customer_id,event_id,subtotal,total_amount,valid_until) VALUES($1,$2,$3,$4,$5,100,100,CURRENT_DATE+5) RETURNING id",[inquiry,conversation,vendor,a,event1])).rows[0].id
+assert.equal((await db.query("UPDATE public.quotations SET status='accepted' WHERE id=$1 RETURNING id",[q])).rows.length,0)
+assert.equal((await db.query("SELECT (public.transition_vendor_quotation($1,'send')).status AS status",[q])).rows[0].status,'sent')
+await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[other])
+await assert.rejects(db.query("SELECT public.respond_to_quotation($1,'accept')",[q]),e=>e.code==='42501')
+await db.query("SELECT set_config('request.jwt.claim.sub',$1,false)",[a])
+assert.equal((await db.query("UPDATE public.quotations SET status='accepted' WHERE id=$1 RETURNING id",[q])).rows.length,0)
+assert.equal((await db.query("SELECT (public.respond_to_quotation($1,'accept')).status AS status",[q])).rows[0].status,'accepted')
+assert.equal((await db.query("SELECT count(*)::integer AS count FROM public.bookings WHERE quotation_id=$1",[q])).rows[0].count,1)
+await assert.rejects(db.query("SELECT public.respond_to_quotation($1,'accept')",[q]),e=>e.code==='22023')
+console.log('PASS: authorized quotation send, cross-customer denial, atomic acceptance and duplicate prevention')
 await db.close()

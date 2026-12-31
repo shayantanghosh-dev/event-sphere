@@ -54,18 +54,12 @@ export async function PATCH(request: NextRequest) {
 
   const { category_ids, primary_category_id, service_areas, languages_spoken, ...profileData } = parsed.data
 
-  // Explicit allowlist — only updatable fields
-  const allowedUpdates: Record<string, unknown> = {}
-  const allowed = ['business_name','tagline','description','website_url','instagram_url','facebook_url','youtube_url','city','state','pincode','address','pricing_type','base_price','max_price','years_in_business','team_size','is_accepting_inquiries','meta_title','meta_description']
-
-  for (const key of allowed) {
-    if (key in profileData) {
-      allowedUpdates[key] = (profileData as any)[key]
-    }
+  // Only the declared schema keys are writable, with omitted fields preserved.
+  const allowedUpdates = {
+    ...Object.fromEntries(Object.entries(profileData).filter(([key]) => Object.prototype.hasOwnProperty.call(body, key))) as Partial<typeof profileData>,
+    ...(Object.prototype.hasOwnProperty.call(body, 'service_areas') ? { service_areas } : {}),
+    ...(Object.prototype.hasOwnProperty.call(body, 'languages_spoken') ? { languages_spoken } : {}),
   }
-
-  if (service_areas !== undefined) allowedUpdates['service_areas'] = service_areas
-  if (languages_spoken !== undefined) allowedUpdates['languages_spoken'] = languages_spoken
 
   const { data: updated, error } = await supabase
     .from('vendor_profiles')

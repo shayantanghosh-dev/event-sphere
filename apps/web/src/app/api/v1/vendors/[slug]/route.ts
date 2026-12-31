@@ -22,7 +22,7 @@ export async function GET(
       ),
       vendor_packages (
         id, name, description, price, currency, event_types,
-        min_guests, max_guests, inclusions, exclusions, is_popular, display_order
+        min_guests, max_guests, inclusions, exclusions, is_popular, is_active, display_order
       ),
       vendor_portfolio_items (
         id, title, media_url, media_type, thumbnail_url, event_type, is_featured, display_order
@@ -44,14 +44,13 @@ export async function GET(
   const response = {
     ...vendor,
     categories: vendor.vendor_category_mappings
-      ?.map((m: any) => ({ ...m.vendor_categories, is_primary: m.is_primary }))
-      .filter(Boolean),
-    services: vendor.vendor_services?.filter((s: any) => s.is_active)
-      .sort((a: any, b: any) => a.display_order - b.display_order),
-    packages: vendor.vendor_packages?.filter((p: any) => p.is_active)
-      .sort((a: any, b: any) => a.display_order - b.display_order),
+      ?.flatMap(m => m.vendor_categories ? [{ ...m.vendor_categories, is_primary: m.is_primary }] : []) ?? [],
+    services: vendor.vendor_services?.filter((s) => s.is_active)
+      .sort((a, b) => a.display_order - b.display_order),
+    packages: vendor.vendor_packages?.filter((p) => p.is_active)
+      .sort((a, b) => a.display_order - b.display_order),
     portfolio: vendor.vendor_portfolio_items
-      ?.sort((a: any, b: any) => a.display_order - b.display_order),
+      ?.sort((a, b) => a.display_order - b.display_order),
     vendor_category_mappings: undefined,
     vendor_services: undefined,
     vendor_packages: undefined,

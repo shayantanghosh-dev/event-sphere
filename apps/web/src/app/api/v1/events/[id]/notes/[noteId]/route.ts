@@ -3,9 +3,9 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const updateSchema = z.object({
-  title: z.string().max(200).optional(),
+  title: z.string().max(200).nullable().optional(),
   content: z.string().min(1).max(10000).optional(),
-  color: z.string().max(20).optional(),
+  color: z.enum(['default','yellow','blue','green','pink']).optional(),
   is_pinned: z.boolean().optional(),
 })
 
@@ -17,19 +17,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const { data: note } = await supabase
     .from('event_notes')
-    .select('id, author_id, event_workspaces!inner(events!inner(customer_id))')
+    .select('id, tags, author_id, event_workspaces!inner(events!inner(customer_id))')
     .eq('id', noteId)
     .eq('event_id', id)
     .single()
 
   if (!note) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const customerIdCheck = (note as any).event_workspaces?.events?.customer_id
+  const customerIdCheck = note.event_workspaces?.events?.customer_id
   if (note.author_id !== user.id && customerIdCheck !== user.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
   const parsed = updateSchema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json(
@@ -38,10 +38,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     )
   }
 
+  const { color, ...fields } = parsed.data
+  const tags = color ? [...note.tags.filter(t => !t.startsWith('color:')), `color:${color}`] : undefined
   const { data, error } = await supabase
     .from('event_notes')
-    .update({ ...parsed.data, updated_at: new Date().toISOString() })
+    .update({ ...fields, ...(tags ? { tags } : {}) })
     .eq('id', noteId)
+    .eq('event_id', id)
     .select()
     .single()
 

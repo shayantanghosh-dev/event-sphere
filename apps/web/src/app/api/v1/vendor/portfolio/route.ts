@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -19,7 +20,7 @@ export async function GET(_request: NextRequest) {
   if (!vendorId) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('*')
     .eq('vendor_id', vendorId)
     .order('display_order')
@@ -36,20 +37,29 @@ export async function POST(request: NextRequest) {
   const vendorId = await getVendorId(supabase, user.id)
   if (!vendorId) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
 
-  const body = await request.json()
-  const { media_url, media_type, title, description, event_type, is_featured } = body
+  const parsed = z.object({
+    media_url: z.url().refine(value => new URL(value).protocol === 'https:', 'HTTPS required'),
+    media_type: z.enum(['image', 'video']),
+    title: z.string().max(200).nullable().optional(),
+    description: z.string().max(2000).nullable().optional(),
+    event_type: z.string().max(100).nullable().optional(),
+    is_featured: z.boolean().optional(),
+  }).safeParse(await request.json().catch(() => null))
+  if (!parsed.success) return NextResponse.json({ success: false, error: 'Invalid portfolio item' }, { status: 422 })
+  const { media_url, media_type, title, description, event_type, is_featured } = parsed.data
 
-  if (!media_url || !media_type) {
-    return NextResponse.json({ success: false, error: 'media_url and media_type are required' }, { status: 422 })
+  const mediaPath = new URL(media_url).pathname.split('/object/public/portfolio/')[1]
+  if (!mediaPath || !mediaPath.startsWith(`${vendorId}/`) || supabase.storage.from('portfolio').getPublicUrl(mediaPath).data.publicUrl !== media_url) {
+    return NextResponse.json({ success: false, error: 'Media must belong to your portfolio storage' }, { status: 422 })
   }
 
   const { count } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('*', { count: 'exact', head: true })
     .eq('vendor_id', vendorId)
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .insert({
       vendor_id: vendorId,
       media_url,

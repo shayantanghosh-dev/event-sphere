@@ -16,7 +16,7 @@ import { createInquirySchema } from '@/lib/validations/event'
 type FormValues = z.infer<typeof createInquirySchema>
 
 interface InquiryModalProps {
-  vendor: { id: string; business_name: string; categories?: any[] }
+  vendor: { id: string; business_name: string }
   eventId: string
   onClose: () => void
 }
@@ -24,7 +24,6 @@ interface InquiryModalProps {
 export function InquiryModal({ vendor, eventId, onClose }: InquiryModalProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<any[]>([])
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<z.input<typeof createInquirySchema>, unknown, FormValues>({
     resolver: zodResolver(createInquirySchema),
@@ -93,55 +92,55 @@ export function InquiryModal({ vendor, eventId, onClose }: InquiryModalProps) {
           <input type="hidden" {...register('vendor_id')} />
 
           <div className="space-y-2">
-            <Label>Subject *</Label>
+            <Label htmlFor="inquiry-subject">Subject *</Label>
             <Input
               placeholder="What do you need help with?"
-              {...register('subject')}
+              id="inquiry-subject" {...register('subject')}
               error={errors.subject?.message}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Event date</Label>
-              <Input type="date" {...register('event_date')} />
+              <Label htmlFor="inquiry-event_date">Event date</Label>
+              <Input type="date" id="inquiry-event_date" {...register('event_date')} />
             </div>
             <div className="space-y-2">
-              <Label>Guest count</Label>
+              <Label htmlFor="inquiry-guest_count">Guest count</Label>
               <Input
                 type="number"
                 placeholder="200"
-                {...register('guest_count', { valueAsNumber: true })}
+                id="inquiry-guest_count" {...register('guest_count', { setValueAs: value => value === '' ? undefined : Number(value) })}
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label>Budget min (₹)</Label>
+              <Label htmlFor="inquiry-budget_range_min">Budget min (₹)</Label>
               <Input
                 type="number"
                 placeholder="50,000"
-                {...register('budget_range_min', { valueAsNumber: true })}
+                id="inquiry-budget_range_min" {...register('budget_range_min', { setValueAs: value => value === '' ? undefined : Number(value) })}
               />
             </div>
             <div className="space-y-2">
-              <Label>Budget max (₹)</Label>
+              <Label htmlFor="inquiry-budget_range_max">Budget max (₹)</Label>
               <Input
                 type="number"
                 placeholder="2,00,000"
-                {...register('budget_range_max', { valueAsNumber: true })}
+                id="inquiry-budget_range_max" {...register('budget_range_max', { setValueAs: value => value === '' ? undefined : Number(value) })}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Message *</Label>
+            <Label htmlFor="inquiry-message">Message *</Label>
             <textarea
               rows={4}
               className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
               placeholder="Tell the vendor about your event and what you need..."
-              {...register('message')}
+              id="inquiry-message" {...register('message')}
             />
             {errors.message && (
               <p className="text-xs text-destructive">{errors.message.message}</p>

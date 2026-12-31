@@ -8,7 +8,7 @@ const bulkSchema = z.object({
   note: z.string().max(200).optional(),
 })
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')

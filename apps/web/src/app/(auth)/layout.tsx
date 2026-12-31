@@ -30,7 +30,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="text-6xl mb-6">🎉</div>
           <h2 className="text-3xl font-bold mb-4">Plan Perfect Events</h2>
           <p className="text-white/80 text-lg mb-8">
-            India's most complete event planning platform. Discover vendors, manage budgets, and
+            India&apos;s most complete event planning platform. Discover vendors, manage budgets, and
             coordinate your entire event from one beautiful workspace.
           </p>
 
