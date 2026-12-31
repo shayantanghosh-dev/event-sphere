@@ -3,7 +3,7 @@
 <p align="center"><b>Event planning · Vendor discovery · Budget and task coordination</b><br/>Manage the moving parts of an event from a focused planning workspace.</p>
 
 <p align="center">
-<a href="https://event-sphere.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live demo"/></a>
+<a href="https://event-sphere-delta-wheat.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live demo"/></a>
 <a href="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/demo-verification.yml"><img src="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/demo-verification.yml/badge.svg?branch=master" alt="Demo verification"/></a>
 <a href="https://nextjs.org/docs"><img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js"/></a>
 <a href="https://www.typescriptlang.org/docs/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/></a>
@@ -22,7 +22,7 @@ The public **free-tier portfolio demo** is a separately deployed, browser-only p
 
 ## Try the workspace
 
-1. Open the [public workspace](https://event-sphere.vercel.app/).
+1. Open the [public workspace](https://event-sphere-delta-wheat.vercel.app/).
 2. Browse the sample reception overview, complete or add tasks, adjust the budget, shortlist vendors and simulate an inquiry.
 3. Add a planning note and reload to see local persistence. Use **Reset sample** to clear your own demo changes.
 
