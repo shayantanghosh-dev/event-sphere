@@ -1,5 +1,6 @@
 'use client'
 
+import type { Database } from '@/types/database'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -14,8 +15,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatCurrency, cn } from '@/lib/utils'
 import { InquiryModal } from '@/components/vendor-profile/inquiry-modal'
 
+type Tables = Database['public']['Tables'];
+export type PublicVendorProfile = Pick<Tables['vendor_profiles']['Row'], 'id' | 'slug' | 'business_name' | 'city' | 'state' | 'logo_url' | 'cover_image_url' | 'tagline' | 'description' | 'avg_rating' | 'total_reviews' | 'total_bookings' | 'base_price' | 'max_price' | 'is_verified' | 'is_featured' | 'service_areas'> & {
+  categories: Array<{ id: string; name: string; slug: string; icon: string | null; is_primary: boolean }>;
+  services: Array<Pick<Tables['vendor_services']['Row'], 'id' | 'name' | 'description' | 'inclusions' | 'base_price' | 'unit'>>;
+  packages: Array<Pick<Tables['vendor_packages']['Row'], 'id' | 'name' | 'description' | 'price' | 'inclusions' | 'is_popular'>>;
+  portfolio: Array<Pick<Tables['vendor_portfolio_items']['Row'], 'id' | 'title' | 'media_type' | 'media_url'>>;
+};
 interface VendorProfileClientProps {
-  vendor: any
+  vendor: PublicVendorProfile
   eventId?: string
 }
 
@@ -23,7 +31,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
   const [showInquiry, setShowInquiry] = useState(false)
   const router = useRouter()
 
-  const primaryCategory = vendor.categories?.find((c: any) => c.is_primary) ?? vendor.categories?.[0]
+  const primaryCategory = vendor.categories?.find((c) => c.is_primary) ?? vendor.categories?.[0]
   const location = [vendor.city, vendor.state].filter(Boolean).join(', ')
 
   return (
@@ -177,7 +185,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
               <div>
                 <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Verified Vendor</p>
                 <p className="text-xs text-blue-700 dark:text-blue-300">
-                  This vendor&apos;s identity and credentials have been verified by EventNest
+                  This vendor has been marked verified by an administrator.
                 </p>
               </div>
             </div>
@@ -186,7 +194,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
 
         {vendor.services?.length > 0 && (
           <TabsContent value="services" className="space-y-4">
-            {vendor.services.map((service: any) => (
+            {vendor.services.map((service) => (
               <div key={service.id} className="bg-card border rounded-xl p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
@@ -221,7 +229,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
 
         {vendor.packages?.length > 0 && (
           <TabsContent value="packages" className="grid sm:grid-cols-2 gap-4">
-            {vendor.packages.map((pkg: any) => (
+            {vendor.packages.map((pkg) => (
               <div
                 key={pkg.id}
                 className={cn(
@@ -257,7 +265,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
                     variant={pkg.is_popular ? 'default' : 'outline'}
                     onClick={() => setShowInquiry(true)}
                   >
-                    Choose this package
+                    Ask about this package
                   </Button>
                 )}
               </div>
@@ -268,7 +276,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
         {vendor.portfolio?.length > 0 && (
           <TabsContent value="portfolio">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {vendor.portfolio.map((item: any) => (
+              {vendor.portfolio.map((item) => (
                 <div key={item.id} className="aspect-square rounded-xl overflow-hidden bg-muted relative group">
                   {item.media_type === 'image' ? (
                     <img

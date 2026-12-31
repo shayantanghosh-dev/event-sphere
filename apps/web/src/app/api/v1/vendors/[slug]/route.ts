@@ -44,8 +44,7 @@ export async function GET(
   const response = {
     ...vendor,
     categories: vendor.vendor_category_mappings
-      ?.map((m) => ({ ...m.vendor_categories, is_primary: m.is_primary }))
-      .filter(Boolean),
+      ?.flatMap(m => m.vendor_categories ? [{ ...m.vendor_categories, is_primary: m.is_primary }] : []) ?? [],
     services: vendor.vendor_services?.filter((s) => s.is_active)
       .sort((a, b) => a.display_order - b.display_order),
     packages: vendor.vendor_packages?.filter((p) => p.is_active)

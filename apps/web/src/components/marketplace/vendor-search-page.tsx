@@ -49,7 +49,7 @@ async function searchVendors(filters: SearchFilters & { eventId?: string }) {
   })
   const res = await fetch(`/api/v1/vendors?${params}`)
   if (!res.ok) throw new Error('Failed to fetch vendors')
-  return res.json()
+  return res.json() as Promise<{ data: Array<React.ComponentProps<typeof VendorCard>['vendor']>; meta: { total: number } }>
 }
 
 export function VendorSearchPage({ event, categories, initialFilters }: VendorSearchPageProps) {
@@ -108,6 +108,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
         <div className="flex-1">
           <Input
             type="search"
+            aria-label="Search vendors"
             placeholder="Search photographers, caterers, venues..."
             value={filters.q}
             onChange={(e) => updateFilter('q', e.target.value)}
@@ -115,7 +116,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
         </div>
         <Button
           variant="outline"
-          onClick={() => setShowFilters((v) => !v)}
+          aria-expanded={showFilters} onClick={() => setShowFilters((v) => !v)}
           className="shrink-0"
         >
           <SlidersHorizontal className="h-4 w-4 mr-2" />
@@ -128,13 +129,13 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
         </Button>
         <div className="flex rounded-lg border overflow-hidden shrink-0">
           <button
-            onClick={() => setView('grid')}
+            aria-label="Grid view" aria-pressed={view === 'grid'} onClick={() => setView('grid')}
             className={cn('p-2 transition-colors', view === 'grid' ? 'bg-muted' : 'hover:bg-muted/50')}
           >
             <Grid3X3 className="h-4 w-4" />
           </button>
           <button
-            onClick={() => setView('list')}
+            aria-label="List view" aria-pressed={view === 'list'} onClick={() => setView('list')}
             className={cn('p-2 transition-colors', view === 'list' ? 'bg-muted' : 'hover:bg-muted/50')}
           >
             <List className="h-4 w-4" />
@@ -244,7 +245,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
             view === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'
           )}
         >
-          {vendors.map((vendor: any) => (
+          {vendors.map((vendor) => (
             <VendorCard
               key={vendor.id}
               vendor={vendor}
