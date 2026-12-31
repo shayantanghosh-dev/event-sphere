@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Send, Loader2, MessageSquare } from 'lucide-react'
+import { Send, Loader2, MessageSquare, ArrowLeft } from 'lucide-react'
+import type { Database } from '@/types/database'
+import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -16,79 +18,77 @@ interface MessagesInboxProps {
   activeConversationId?: string
 }
 
+type Party = { id: string; full_name: string; avatar_url: string | null };
+type Message = Database['public']['Tables']['messages']['Row'] & { sender: Party | null };
+type Conversation = { id: string; customer_id: string; vendor_id: string; customer: Party | null; vendor: Party | null; inquiries: { subject: string } | null; last_message: { created_at: string; content: string | null } | null; unread_count: number };
+type Thread = { id: string; messages: Message[]; status: 'loading' | 'ready' | 'error' };
+function mergeMessages(existing: Message[], incoming: Message[]) {
+  return [...new Map([...existing, ...incoming].map(message => [message.id, message])).values()]
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
 export function MessagesInbox({ currentUserId, currentUser, activeConversationId }: MessagesInboxProps) {
   const router = useRouter()
-  const supabase = createClient()
+  const [supabase] = useState(createClient)
 
-  const [conversations, setConversations] = useState<any[]>([])
+  const [conversations, setConversations] = useState<Conversation[]>([])
   const [convLoading, setConvLoading] = useState(true)
   const [activeId, setActiveId] = useState<string | null>(activeConversationId ?? null)
-  const [messages, setMessages] = useState<any[]>([])
-  const [msgLoading, setMsgLoading] = useState(false)
+  const [thread, setThread] = useState<Thread | null>(null)
+  const messages = thread?.id === activeId ? thread?.messages ?? [] : []
+  const msgLoading = !!activeId && (thread?.id !== activeId || thread.status === 'loading')
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
-  const channelRef = useRef<any>(null)
 
-  // Load conversations list
+  // Abort stale requests: never show one conversation's data in another.
   useEffect(() => {
-    setConvLoading(true)
-    fetch('/api/v1/conversations?limit=50')
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setConversations(json.data)
+    const controller = new AbortController()
+    fetch('/api/v1/conversations?limit=50', { signal: controller.signal })
+      .then(async r => {
+        const json = await r.json()
+        if (!r.ok || !json.success) throw new Error('Conversations unavailable')
+        if (!controller.signal.aborted) setConversations(json.data)
       })
-      .finally(() => setConvLoading(false))
+      .catch(() => { if (!controller.signal.aborted) toast.error('Unable to load conversations') })
+      .finally(() => { if (!controller.signal.aborted) setConvLoading(false) })
+    return () => controller.abort()
   }, [])
 
-  // Load messages when active conversation changes
   useEffect(() => {
     if (!activeId) return
-
-    setMsgLoading(true)
-    fetch(`/api/v1/conversations/${activeId}/messages`)
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.success) setMessages(json.data)
+    const id = activeId
+    const controller = new AbortController()
+    fetch(`/api/v1/conversations/${id}/messages`, { signal: controller.signal })
+      .then(async r => {
+        const json = await r.json()
+        if (!r.ok || !json.success) throw new Error('Thread unavailable')
+        if (!controller.signal.aborted) setThread(prev => ({
+          id, status: 'ready', messages: mergeMessages(prev?.id === id ? prev.messages : [], json.data)
+        }))
       })
-      .finally(() => setMsgLoading(false))
-  }, [activeId])
+      .catch(() => {
+        if (!controller.signal.aborted) setThread({ id, status: 'error', messages: [] })
+      })
 
-  // Realtime subscription for new messages
-  useEffect(() => {
-    if (!activeId) return
-
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current)
-    }
-
-    const channel = supabase
-      .channel(`messages:${activeId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${activeId}`,
-        },
-        async (payload) => {
-          // Fetch with sender profile
-          const { data: msg } = await supabase
-            .from('messages')
-            .select('*, sender:user_profiles!messages_sender_id_fkey (id, full_name, avatar_url)')
-            .eq('id', payload.new.id)
-            .single()
-
-          if (msg) {
-            setMessages((prev) => [...prev, msg])
-          }
+    const channel = supabase.channel(`messages:${id}`)
+      .on('postgres_changes', {
+        event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}`,
+      }, async payload => {
+        const { data: msg } = await supabase.from('messages')
+          .select('*, sender:user_profiles!messages_sender_id_fkey (id, full_name, avatar_url)')
+          .eq('id', payload.new.id).eq('conversation_id', id).single()
+        if (msg && !controller.signal.aborted) {
+          setThread(prev => ({
+            id, status: prev?.id === id ? prev.status : 'loading',
+            messages: mergeMessages(prev?.id === id ? prev.messages : [], [msg]),
+          }))
         }
-      )
-      .subscribe()
-
-    channelRef.current = channel
-    return () => { supabase.removeChannel(channel) }
+      }).subscribe()
+    return () => {
+      controller.abort()
+      void supabase.removeChannel(channel)
+    }
   }, [activeId, supabase])
 
   // Scroll to bottom on new messages
@@ -111,22 +111,26 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
       })
       const json = await res.json()
 
-      if (!res.ok) {
-        setInput(content) // restore on failure
-      }
+      if (!res.ok || !json.success) throw new Error('Message failed')
+      setThread(prev => prev?.id === activeId ? { ...prev, messages: mergeMessages(prev.messages, [json.data]) } : prev)
+    } catch {
+      toast.error('Unable to send message. Please retry.')
+      setInput(content)
     } finally {
       setSending(false)
     }
   }
 
   function selectConversation(id: string) {
+    if (sending) return
+    setInput('')
     setActiveId(id)
     router.push(`/messages/${id}`, { scroll: false })
   }
 
   const activeConv = conversations.find((c) => c.id === activeId)
 
-  function getOtherParty(conv: any) {
+  function getOtherParty(conv: Conversation) {
     return conv.customer_id === currentUserId ? conv.vendor : conv.customer
   }
 
@@ -215,6 +219,7 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
           <>
             {/* Thread header */}
             <div className="p-4 border-b flex items-center gap-3">
+              <Button variant="ghost" size="icon" className="sm:hidden" aria-label="Back to conversations" disabled={sending} onClick={() => { setActiveId(null); setInput(''); router.push('/messages', { scroll: false }) }}><ArrowLeft className="h-4 w-4" /></Button>
               {activeConv && (() => {
                 const other = getOtherParty(activeConv)
                 return (
@@ -244,6 +249,8 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
                     <Skeleton key={i} className={cn('h-10 rounded-2xl max-w-xs', i % 2 === 0 ? 'ml-auto' : '')} />
                   ))}
                 </div>
+              ) : thread?.status === 'error' ? (
+                <p role="alert" className="text-center text-sm text-muted-foreground py-8">Unable to load this conversation.</p>
               ) : messages.length === 0 ? (
                 <div className="text-center text-sm text-muted-foreground py-8">
                   No messages yet. Say hello!
@@ -297,6 +304,8 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
                       sendMessage()
                     }
                   }}
+                  aria-label="Message"
+                  maxLength={5000}
                   placeholder="Type a message..."
                   rows={1}
                   className="flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none min-h-[40px] max-h-32"
@@ -310,6 +319,7 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
                 <Button
                   size="icon"
                   onClick={sendMessage}
+                  aria-label="Send message"
                   disabled={!input.trim() || sending}
                   className="h-10 w-10 shrink-0 rounded-xl"
                 >
