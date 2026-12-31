@@ -7,7 +7,8 @@ export const metadata = { title: 'Vendors — Admin' }
 
 export default async function AdminVendorsPage({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
   const { status, page: pageStr } = await searchParams
-  const page = parseInt(pageStr ?? '1', 10)
+  const value = Number(pageStr ?? '1')
+  const page = Number.isSafeInteger(value) && value > 0 ? value : 1
   const limit = 25
   const offset = (page - 1) * limit
 
@@ -16,19 +17,19 @@ export default async function AdminVendorsPage({ searchParams }: { searchParams:
   let query = supabase
     .from('vendor_profiles')
     .select(`
-      id, business_name, slug, city, state, verification_status, is_active, is_featured,
+      id, business_name, slug, city, state, is_verified, is_active, is_featured,
       avg_rating, total_reviews, created_at,
-      user_profiles!vendor_profiles_user_id_fkey (full_name, email)
+      user_profiles!vendor_profiles_user_id_fkey (full_name)
     `, { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
-  if (status) query = query.eq('verification_status', status)
+  if (status === 'verified' || status === 'unverified') query = query.eq('is_verified', status === 'verified')
 
   const { data: vendors, count } = await query
   const totalPages = Math.ceil((count ?? 0) / limit)
 
-  const STATUS_FILTERS = ['', 'pending', 'verified', 'rejected']
+  const STATUS_FILTERS = ['', 'unverified', 'verified']
 
   return (
     <div className="p-8">
@@ -54,7 +55,7 @@ export default async function AdminVendorsPage({ searchParams }: { searchParams:
         ))}
       </div>
 
-      <div className="bg-card border rounded-xl overflow-hidden">
+      <div className="bg-card border rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 border-b">
             <tr>
@@ -71,16 +72,16 @@ export default async function AdminVendorsPage({ searchParams }: { searchParams:
               <tr key={v.id} className="hover:bg-muted/30 transition-colors">
                 <td className="px-4 py-3">
                   <p className="font-medium">{v.business_name}</p>
-                  <p className="text-xs text-muted-foreground">{v.user_profiles?.email}</p>
+                  <p className="text-xs text-muted-foreground">{v.user_profiles?.full_name}</p>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{[v.city, v.state].filter(Boolean).join(', ')}</td>
                 <td className="px-4 py-3">
                   <div className="flex flex-col gap-1">
                     <Badge
-                      variant={v.verification_status === 'verified' ? 'success' : v.verification_status === 'pending' ? 'warning' : 'secondary'}
+                      variant={v.is_verified ? 'success' : 'secondary'}
                       className="text-xs w-fit"
                     >
-                      {v.verification_status ?? 'unverified'}
+                      {v.is_verified ? 'verified' : 'unverified'}
                     </Badge>
                     {!v.is_active && <Badge variant="destructive" className="text-xs w-fit">Inactive</Badge>}
                   </div>
@@ -90,7 +91,7 @@ export default async function AdminVendorsPage({ searchParams }: { searchParams:
                 </td>
                 <td className="px-4 py-3 text-muted-foreground text-xs">{formatRelativeTime(v.created_at)}</td>
                 <td className="px-4 py-3">
-                  <VendorAdminActions vendorId={v.id} currentStatus={v.verification_status} isActive={v.is_active} isFeatured={v.is_featured} />
+                  <VendorAdminActions vendorId={v.id} currentStatus={v.is_verified ? 'verified' : 'unverified'} isActive={v.is_active} isFeatured={v.is_featured} />
                 </td>
               </tr>
             ))}

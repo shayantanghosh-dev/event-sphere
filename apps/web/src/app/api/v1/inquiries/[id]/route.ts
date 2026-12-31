@@ -19,7 +19,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       *,
       vendor_profiles (id, business_name, slug, logo_url, avg_rating, verification_badge, city, state),
       events (id, name, type, event_date, city, guest_count, budget_total),
-      quotations (id, status, total_amount, created_at, expires_at)
+      quotations (id, status, total_amount, created_at, valid_until)
     `)
     .eq('id', id)
     .single()
@@ -86,18 +86,17 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     return NextResponse.json({ error: 'Only the vendor can accept or decline' }, { status: 403 })
   }
 
-  if (inquiry.status !== 'pending') {
+  if (!['sent', 'viewed', 'responded', 'negotiating'].includes(inquiry.status)) {
     return NextResponse.json({ error: `Cannot update inquiry in status: ${inquiry.status}` }, { status: 400 })
   }
 
-  const updateData: Record<string, unknown> = { status }
-  if (decline_reason) updateData.decline_reason = decline_reason
-  if (status === 'accepted') updateData.responded_at = new Date().toISOString()
+  const updateData = { status: status === 'declined' ? 'rejected' as const : status, responded_at: status === 'cancelled' ? undefined : new Date().toISOString() }
 
   const { data: updated, error } = await supabase
     .from('inquiries')
     .update(updateData)
     .eq('id', id)
+    .eq('status', inquiry.status)
     .select()
     .single()
 
@@ -108,7 +107,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (notifyUserId) {
     const notifMap = {
       accepted: { title: 'Inquiry accepted', body: 'The vendor has accepted your inquiry', type: 'inquiry_accepted' },
-      declined: { title: 'Inquiry declined', body: 'The vendor has declined your inquiry', type: 'inquiry_declined' },
+      declined: { title: 'Inquiry declined', body: decline_reason || 'The vendor has declined your inquiry', type: 'inquiry_declined' },
       cancelled: { title: 'Inquiry cancelled', body: 'The customer has cancelled the inquiry', type: 'inquiry_cancelled' },
     }
     const notif = notifMap[status]

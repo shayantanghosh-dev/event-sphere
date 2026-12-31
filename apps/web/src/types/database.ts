@@ -1094,6 +1094,8 @@ export interface Database {
     }
     Views: {}
     Functions: {
+      respond_to_quotation: { Args: { p_id: string; p_action: 'accept' | 'reject' }; Returns: Database['public']['Tables']['quotations']['Row'] }
+      transition_vendor_quotation: { Args: { p_id: string; p_action: 'send' | 'withdraw' }; Returns: Database['public']['Tables']['quotations']['Row'] }
       is_admin: { Args: Record<string, never>; Returns: boolean }
       my_vendor_id: { Args: Record<string, never>; Returns: string | null }
     }

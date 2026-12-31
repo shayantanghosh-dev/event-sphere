@@ -43,14 +43,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     )
   }
 
-  const updateData: Record<string, unknown> = { ...parsed.data }
-  if ('inclusions' in body) updateData.inclusions = body.inclusions ?? []
-  if ('exclusions' in body) updateData.exclusions = body.exclusions ?? []
+  const updateData = Object.fromEntries(Object.entries(parsed.data).filter(([key]) => Object.prototype.hasOwnProperty.call(body, key))) as Partial<typeof parsed.data>
 
   const { data, error } = await supabase
     .from('vendor_services')
     .update(updateData)
     .eq('id', id)
+    .eq('vendor_id', vendorId)
     .select()
     .single()
 

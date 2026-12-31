@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createQuotationSchema } from '@/lib/validations/vendor'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -60,23 +60,26 @@ export async function POST(request: NextRequest) {
   // Verify inquiry belongs to this vendor
   const { data: inquiry } = await supabase
     .from('inquiries')
-    .select('id, customer_id, status')
+    .select('id, customer_id, event_id, event_date, status')
     .eq('id', data.inquiry_id)
     .eq('vendor_id', vendorId)
     .single()
 
   if (!inquiry) return NextResponse.json({ error: 'Inquiry not found' }, { status: 404 })
 
+  const { data: conversation } = await supabase.from('conversations').select('id').eq('inquiry_id', inquiry.id).eq('customer_id', inquiry.customer_id).maybeSingle()
+  if (!conversation) return NextResponse.json({ error: 'Inquiry conversation has not been created' }, { status: 409 })
+
   // Get current version number
-  const { count } = await supabase
-    .from('quotations')
-    .select('*', { count: 'exact', head: true })
-    .eq('inquiry_id', data.inquiry_id)
+  const { data: previous } = await supabase.from('quotations').select('version').eq('inquiry_id', data.inquiry_id).order('version', {ascending: false}).limit(1).maybeSingle()
 
   // Compute totals
-  const subtotal = data.line_items.reduce((sum, item) => sum + item.total, 0)
-  const taxAmount = subtotal * (data.tax_rate / 100)
-  const totalAmount = subtotal + taxAmount - data.discount_amount
+  const round = (amount: number) => Math.round(amount * 100) / 100
+  const lineItems = data.line_items.map(item => ({...item, total: round(item.quantity * item.unit_price)}))
+  const subtotal = round(lineItems.reduce((sum, item) => sum + item.total, 0))
+  const taxAmount = round(subtotal * (data.tax_rate / 100))
+  const totalAmount = round(subtotal + taxAmount - data.discount_amount)
+  if (!Number.isFinite(totalAmount) || totalAmount < 0 || totalAmount > 999999999999) return NextResponse.json({ error: 'Invalid quotation total' }, { status: 422 })
 
   const expiresAt = new Date()
   expiresAt.setDate(expiresAt.getDate() + data.validity_days)
@@ -88,43 +91,31 @@ export async function POST(request: NextRequest) {
       inquiry_id: data.inquiry_id,
       customer_id: inquiry.customer_id,
       package_id: data.package_id ?? null,
-      version_number: (count ?? 0) + 1,
-      line_items: data.line_items,
+      version: (previous?.version ?? 0) + 1,
+      conversation_id: conversation.id,
+      event_id: inquiry.event_id,
+      line_items: lineItems,
       subtotal,
       tax_rate: data.tax_rate,
       tax_amount: taxAmount,
       discount_amount: data.discount_amount,
       total_amount: totalAmount,
-      event_date: data.event_date ?? null,
+      event_date: data.event_date ?? inquiry.event_date,
       event_duration: data.event_duration ?? null,
       venue_type: data.venue_type ?? null,
       guest_count: data.guest_count ?? null,
       notes: data.notes ?? null,
       terms: data.terms ?? null,
-      expires_at: expiresAt.toISOString(),
+      validity_days: data.validity_days,
+      valid_until: expiresAt.toISOString().slice(0,10),
       status: 'draft',
     })
     .select()
     .single()
 
+  if (error?.code === '23505') return NextResponse.json({ success: false, error: 'Concurrent quotation created; retry' }, { status: 409 })
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
 
-  // Update inquiry status to quoted
-  await supabase
-    .from('inquiries')
-    .update({ status: 'quoted' })
-    .eq('id', data.inquiry_id)
-
-  // Notify customer
-  await supabase.from('notifications').insert({
-    user_id: inquiry.customer_id,
-    type: 'new_quotation',
-    title: 'New quotation received',
-    body: `You have received a quotation for your inquiry`,
-    resource_type: 'quotation',
-    resource_id: quotation.id,
-    action_url: `/events`,
-  })
-
+  // The transaction that sends a draft notifies the customer and advances the inquiry.
   return NextResponse.json({ success: true, data: quotation }, { status: 201 })
 }

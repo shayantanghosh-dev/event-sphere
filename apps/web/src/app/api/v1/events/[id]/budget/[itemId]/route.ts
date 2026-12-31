@@ -3,14 +3,14 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const updateSchema = z.object({
-  title: z.string().min(1).max(200).optional(),
-  category: z.string().max(100).optional(),
-  estimated_amount: z.coerce.number().min(0).optional(),
-  actual_amount: z.coerce.number().min(0).optional(),
-  vendor_name: z.string().max(200).optional(),
-  notes: z.string().max(500).optional(),
-  is_paid: z.boolean().optional(),
-})
+  name: z.string().trim().min(1).max(200),
+  budget_category_id: z.string().uuid().nullable().optional(),
+  estimated_amount: z.number().finite().min(0).max(999999999),
+  actual_amount: z.number().finite().min(0).max(999999999).nullable().optional(),
+  description: z.string().max(200).nullable().optional(),
+  notes: z.string().max(500).nullable().optional(),
+  status: z.enum(['planned','quoted','booked','paid','cancelled']),
+}).partial().strict()
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; itemId: string }> }) {
   const { id, itemId } = await params
@@ -31,7 +31,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const eventCustomerId = (item as any).event_workspaces?.events?.customer_id
   if (eventCustomerId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const body = await request.json()
+  const body = await request.json().catch(() => null)
   const parsed = updateSchema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json(
@@ -44,6 +44,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     .from('budget_items')
     .update(parsed.data)
     .eq('id', itemId)
+    .eq('event_id', id)
     .select()
     .single()
 
