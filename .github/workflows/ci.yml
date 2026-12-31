@@ -53,3 +53,16 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: https://placeholder.invalid
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-only-placeholder
           NEXT_PUBLIC_APP_URL: http://localhost:3000
+  dependency-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm audit --prod --audit-level=high
+        working-directory: apps/web
