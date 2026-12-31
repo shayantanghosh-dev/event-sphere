@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import type { Database } from '@/types/database'
 import type { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2, Save, CheckCircle2, Globe, Camera, Users, Video } from 'lucide-react'
@@ -17,7 +18,7 @@ import { vendorProfileSchema, type VendorProfileInput } from '@/lib/validations/
 import { INDIAN_CITIES, cn } from '@/lib/utils'
 
 interface Props {
-  vendorProfile: any
+  vendorProfile: Database['public']['Tables']['vendor_profiles']['Row']
   categories: Array<{ id: string; name: string; icon: string | null }>
   currentMappings: Array<{ category_id: string; is_primary: boolean }>
 }
@@ -139,7 +140,7 @@ export function VendorProfileEditor({ vendorProfile, categories, currentMappings
           </div>
           <div className="space-y-2">
             <Label>Team size</Label>
-            <Select value={watch('team_size')} onValueChange={v => setValue('team_size', v as any)}>
+            <Select value={watch('team_size')} onValueChange={v => setValue('team_size', v as VendorProfileInput['team_size'])}>
               <SelectTrigger><SelectValue placeholder="Select team size" /></SelectTrigger>
               <SelectContent>
                 {TEAM_SIZES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -264,7 +265,7 @@ export function VendorProfileEditor({ vendorProfile, categories, currentMappings
         <TabsContent value="pricing" className="space-y-4">
           <div className="space-y-2">
             <Label>Pricing type *</Label>
-            <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as any, { shouldValidate: true })}>
+            <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as VendorProfileInput['pricing_type'], { shouldValidate: true })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 {PRICING_TYPES.map(pt => <SelectItem key={pt} value={pt}>{pt.replace('_', ' ')}</SelectItem>)}

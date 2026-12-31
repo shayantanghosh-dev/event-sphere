@@ -49,7 +49,7 @@ export function QuotationBuilder({ inquiryId, inquirySubject, eventName }: Props
   const [saving, setSaving] = useState(false)
   const [sending, setSending] = useState(false)
 
-  function updateItem(id: string, field: keyof LineItem, value: any) {
+  function updateItem<K extends keyof LineItem>(id: string, field: K, value: LineItem[K]) {
     setItems(prev => prev.map(item => {
       if (item.id !== id) return item
       const updated = { ...item, [field]: value }
@@ -101,11 +101,16 @@ export function QuotationBuilder({ inquiryId, inquirySubject, eventName }: Props
 
       // If send, update status to sent
       if (andSend) {
-        await fetch(`/api/v1/vendor/quotations/${json.data.id}`, {
+        const sendResponse = await fetch(`/api/v1/vendor/quotations/${json.data.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'sent' }),
         })
+        if (!sendResponse.ok) {
+          toast.error('Quotation saved as a draft but could not be sent. Retry from its details page.')
+          router.push(`/vendor/quotations/${json.data.id}`)
+          return
+        }
         toast.success('Quotation sent to client!')
       } else {
         toast.success('Quotation saved as draft')

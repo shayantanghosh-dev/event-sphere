@@ -37,7 +37,7 @@ export default async function VendorProfilePage() {
         </p>
       </div>
       <VendorProfileEditor
-        vendorProfile={vendorProfile as any}
+        vendorProfile={vendorProfile}
         categories={categories ?? []}
         currentMappings={mappings ?? []}
       />

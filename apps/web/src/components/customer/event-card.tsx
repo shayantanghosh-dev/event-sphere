@@ -17,7 +17,7 @@ interface EventCardProps {
     budget_total: number | null
     status: string
     cover_image_url: string | null
-    event_workspaces?: Array<{
+    event_workspaces?: ({
       budget_utilization_pct?: number | null
       tasks_completion_pct?: number | null
       vendors_confirmed?: number | null
@@ -25,7 +25,7 @@ interface EventCardProps {
       overall_health_score?: number | null
       tasks_completed?: number | null
       tasks_total?: number | null
-    }> | null
+    } | Array<{ budget_utilization_pct?: number | null; tasks_completion_pct?: number | null; vendors_confirmed_count?: number | null; overall_health_score?: number | null }>) | null
   }
   isPast?: boolean
 }
@@ -39,7 +39,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'succe
 }
 
 export function EventCard({ event, isPast }: EventCardProps) {
-  const workspace = event.event_workspaces?.[0]
+  const workspace = Array.isArray(event.event_workspaces) ? event.event_workspaces[0] : event.event_workspaces
   const statusConfig = STATUS_CONFIG[event.status] ?? STATUS_CONFIG.draft
   const healthScore = workspace?.overall_health_score ?? 0
 

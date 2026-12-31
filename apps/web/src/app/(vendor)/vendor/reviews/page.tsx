@@ -1,3 +1,4 @@
+import type { Database } from '@/types/database'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
@@ -58,7 +59,7 @@ export default async function VendorReviewsPage() {
         <section className="mb-8">
           <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">Awaiting response ({pending.length})</h2>
           <div className="space-y-4">
-            {pending.map((review: any) => (
+            {pending.map((review) => (
               <ReviewCard key={review.id} review={review} showResponseForm />
             ))}
           </div>
@@ -69,7 +70,7 @@ export default async function VendorReviewsPage() {
         <section>
           <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">All reviews</h2>
           <div className="space-y-4">
-            {responded.map((review: any) => (
+            {responded.map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}
           </div>
@@ -89,7 +90,7 @@ function StarRow({ rating }: { rating: number }) {
   )
 }
 
-function ReviewCard({ review, showResponseForm = false }: { review: any; showResponseForm?: boolean }) {
+function ReviewCard({ review, showResponseForm = false }: { review: Database['public']['Tables']['reviews']['Row'] & { reviewer: { full_name: string; avatar_url: string | null } | null }; showResponseForm?: boolean }) {
   return (
     <div className="bg-card border rounded-xl p-5">
       <div className="flex items-start gap-3 mb-3">

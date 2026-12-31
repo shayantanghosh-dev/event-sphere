@@ -25,7 +25,7 @@ export default async function VendorLayout({ children }: { children: React.React
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <VendorNav user={profile as any} vendorProfile={vendorProfile} />
+      <VendorNav user={profile} vendorProfile={vendorProfile} />
       <div className="flex flex-1">
         <VendorSidebar vendorProfile={vendorProfile} />
         <main className="flex-1 min-w-0">{children}</main>

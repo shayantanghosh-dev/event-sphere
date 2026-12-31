@@ -31,7 +31,7 @@ export default async function NewQuotationPage({ searchParams }: { searchParams:
 
   if (!inquiry) notFound()
 
-  const event = inquiry.events as any
+  const event = inquiry.events
 
   return (
     <div className="p-6 max-w-3xl mx-auto">

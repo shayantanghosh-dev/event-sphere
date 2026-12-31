@@ -64,7 +64,7 @@ async function EventsList() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {upcoming.map((event) => (
-              <EventCard key={event.id} event={event as any} />
+              <EventCard key={event.id} event={event} />
             ))}
           </div>
         </section>
@@ -77,7 +77,7 @@ async function EventsList() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {past.map((event) => (
-              <EventCard key={event.id} event={event as any} isPast />
+              <EventCard key={event.id} event={event} isPast />
             ))}
           </div>
         </section>

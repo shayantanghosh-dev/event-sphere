@@ -1,14 +1,15 @@
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { Badge } from '@/components/ui/badge'
+import { Badge, type BadgeProps } from '@/components/ui/badge'
+import { createQuotationSchema } from '@/lib/validations/vendor'
 import { formatCurrency, formatRelativeTime } from '@/lib/utils'
 import { QuotationStatusActions } from '@/components/vendor/quotation-status-actions'
 import { ArrowLeft, Calendar, Clock } from 'lucide-react'
 
 export const metadata = { title: 'Quotation — EventNest Vendor' }
 
-const STATUS_COLORS: Record<string, string> = {
+const STATUS_COLORS: Record<string, NonNullable<BadgeProps['variant']>> = {
   draft: 'secondary',
   sent: 'default',
   viewed: 'default',
@@ -44,9 +45,10 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
 
   if (!quotation) notFound()
 
-  const inquiry = quotation.inquiries as any
-  const event = inquiry?.events as any
-  const lineItems = (quotation.line_items as any[]) ?? []
+  const inquiry = quotation.inquiries
+  const event = inquiry?.events
+  const parsedItems = createQuotationSchema.shape.line_items.safeParse(quotation.line_items)
+  const lineItems = parsedItems.success ? parsedItems.data : []
   const isExpired = quotation.valid_until && new Date(quotation.valid_until) < new Date()
 
   return (
@@ -60,7 +62,7 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
             <h1 className="text-xl font-bold">Quotation v{quotation.version}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">{inquiry?.subject} · {event?.name}</p>
           </div>
-          <Badge variant={(STATUS_COLORS[quotation.status] ?? 'secondary') as any} className="capitalize">
+          <Badge variant={STATUS_COLORS[quotation.status] ?? 'secondary'} className="capitalize">
             {isExpired && quotation.status === 'sent' ? 'expired' : quotation.status}
           </Badge>
         </div>
@@ -81,7 +83,8 @@ export default async function VendorQuotationPage({ params }: { params: Promise<
           <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Line items</h2>
         </div>
         <div className="divide-y">
-          {lineItems.map((item: any, i: number) => (
+          {!parsedItems.success && <p className="p-4 text-sm text-muted-foreground">Line items are unavailable. Please review the saved quotation before sending.</p>}
+          {lineItems.map((item, i) => (
             <div key={i} className="px-4 py-3 flex items-start justify-between gap-4">
               <div className="flex-1">
                 <p className="text-sm font-medium">{item.description}</p>

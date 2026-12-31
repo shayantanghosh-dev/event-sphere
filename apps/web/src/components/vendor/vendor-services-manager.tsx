@@ -21,7 +21,7 @@ interface Service {
   id: string
   name: string
   description: string | null
-  pricing_type: string
+  pricing_type: VendorServiceInput['pricing_type']
   base_price: number | null
   unit: string | null
   min_guests: number | null
@@ -77,7 +77,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
     reset({
       name: service.name,
       description: service.description ?? '',
-      pricing_type: service.pricing_type as any,
+      pricing_type: service.pricing_type,
       base_price: service.base_price ?? undefined,
       unit: service.unit ?? '',
       min_guests: service.min_guests ?? undefined,
@@ -209,7 +209,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>Pricing type *</Label>
-                <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as any)}>
+                <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as VendorServiceInput['pricing_type'])}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{PRICING_TYPES.map(pt => <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>)}</SelectContent>
                 </Select>

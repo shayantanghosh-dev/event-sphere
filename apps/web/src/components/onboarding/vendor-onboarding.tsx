@@ -281,7 +281,7 @@ export function VendorOnboarding({ userId, existingVendorId, categories }: Vendo
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => form3.setValue('pricing_type', opt.value as any)}
+                      onClick={() => form3.setValue('pricing_type', opt.value as z.infer<typeof step3Schema>['pricing_type'])}
                       className={`w-full flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all ${
                         form3.watch('pricing_type') === opt.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'
                       }`}
