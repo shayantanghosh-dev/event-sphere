@@ -22,83 +22,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     )
   }
 
-  const { data: quotation } = await supabase
-    .from('quotations')
-    .select('id, customer_id, vendor_id, inquiry_id, total_amount, status, expires_at')
-    .eq('id', id)
-    .eq('customer_id', user.id)
-    .single()
-
-  if (!quotation) return NextResponse.json({ error: 'Not found' }, { status: 404 })
-
-  if (!['sent', 'viewed'].includes(quotation.status)) {
-    return NextResponse.json({ error: `Cannot respond to quotation in status: ${quotation.status}` }, { status: 400 })
+  const { data, error } = await supabase.rpc('respond_to_quotation', {
+    p_quotation_id: id, p_action: parsed.data.action,
+  })
+  if (error) {
+    const status = error.code === 'P0002' ? 404 : error.code === '42501' ? 403 : error.code === '23514' ? 409 : 500
+    return NextResponse.json({ success: false, error: status === 500 ? 'Unable to respond to quotation' : error.message }, { status })
   }
-
-  if (quotation.expires_at && new Date(quotation.expires_at) < new Date()) {
-    return NextResponse.json({ error: 'This quotation has expired' }, { status: 400 })
-  }
-
-  const { action } = parsed.data
-  const newStatus = action === 'accept' ? 'accepted' : 'rejected'
-
-  const { data: updated, error } = await supabase
-    .from('quotations')
-    .update({ status: newStatus, responded_at: new Date().toISOString() })
-    .eq('id', id)
-    .select()
-    .single()
-
-  if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
-
-  // Get vendor user_id for notification
-  const { data: vendorProfile } = await supabase
-    .from('vendor_profiles')
-    .select('user_id')
-    .eq('id', quotation.vendor_id)
-    .single()
-
-  if (vendorProfile) {
-    await supabase.from('notifications').insert({
-      user_id: vendorProfile.user_id,
-      type: action === 'accept' ? 'quotation_accepted' : 'quotation_rejected',
-      title: action === 'accept' ? 'Quotation accepted!' : 'Quotation rejected',
-      body: action === 'accept' ? 'The client has accepted your quotation' : 'The client has rejected your quotation',
-      resource_type: 'quotation',
-      resource_id: id,
-      action_url: `/vendor/quotations/${id}`,
-    })
-  }
-
-  if (action === 'accept') {
-    // Create booking from accepted quotation
-    const { data: inquiry } = await supabase
-      .from('inquiries')
-      .select('event_id, event_date')
-      .eq('id', quotation.inquiry_id)
-      .single()
-
-    if (inquiry) {
-      await supabase.from('bookings').insert({
-        inquiry_id: quotation.inquiry_id,
-        quotation_id: id,
-        customer_id: user.id,
-        vendor_id: quotation.vendor_id,
-        event_id: inquiry.event_id,
-        agreed_amount: quotation.total_amount,
-        event_date: inquiry.event_date,
-        status: 'confirmed',
-        confirmed_at: new Date().toISOString(),
-      })
-
-      // Update shortlist status
-      await supabase
-        .from('event_vendor_shortlists')
-        .update({ status: 'booked' })
-        .eq('event_id', inquiry.event_id)
-        .eq('vendor_id', quotation.vendor_id)
-    }
-  }
-
-  return NextResponse.json({ success: true, data: updated })
+  return NextResponse.json({ success: true, data })
 }

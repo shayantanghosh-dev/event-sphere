@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { VendorOnboarding } from '@/components/onboarding/vendor-onboarding'
 
-export const metadata = { title: 'Set Up Your Vendor Profile — EventNest' }
+export const metadata = { title: 'Set Up Your Vendor Profile — Event Sphere' }
 
 export default async function VendorOnboardingPage() {
   const supabase = await createClient()
@@ -42,7 +42,7 @@ export default async function VendorOnboardingPage() {
           <p className="text-2xl mb-2">🚀</p>
           <h1 className="text-3xl font-bold">Set up your business profile</h1>
           <p className="text-muted-foreground mt-2">
-            You'll start receiving inquiries once your profile is live
+            You&apos;ll start receiving inquiries once your profile is live
           </p>
         </div>
         <VendorOnboarding

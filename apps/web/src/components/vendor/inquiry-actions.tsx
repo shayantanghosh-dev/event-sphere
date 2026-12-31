@@ -22,7 +22,7 @@ export function InquiryActions({ inquiry, vendorProfileId }: Props) {
   const [showDecline, setShowDecline] = useState(false)
   const [declineReason, setDeclineReason] = useState('')
 
-  if (inquiry.status !== 'pending') {
+  if (inquiry.status !== 'sent') {
     return (
       <div className="flex gap-3 flex-wrap">
         <Button variant="outline" asChild>
@@ -37,7 +37,7 @@ export function InquiryActions({ inquiry, vendorProfileId }: Props) {
     )
   }
 
-  async function updateStatus(status: 'accepted' | 'declined', reason?: string) {
+  async function updateStatus(status: 'accepted' | 'rejected', reason?: string) {
     setLoading(status)
     try {
       const res = await fetch(`/api/v1/inquiries/${inquiry.id}`, {
@@ -100,11 +100,11 @@ export function InquiryActions({ inquiry, vendorProfileId }: Props) {
               <Button variant="outline" onClick={() => setShowDecline(false)} className="flex-1">Cancel</Button>
               <Button
                 variant="destructive"
-                onClick={() => updateStatus('declined', declineReason || undefined)}
-                disabled={loading === 'declined'}
+                onClick={() => updateStatus('rejected', declineReason || undefined)}
+                disabled={loading === 'rejected'}
                 className="flex-1"
               >
-                {loading === 'declined' && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                {loading === 'rejected' && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
                 Confirm decline
               </Button>
             </div>

@@ -6,7 +6,7 @@ if (!process.env.RESEND_API_KEY) {
 
 export const resend = new Resend(process.env.RESEND_API_KEY ?? 'dummy_key')
 
-export const FROM_EMAIL = process.env.EMAIL_FROM ?? 'EventNest <noreply@eventnest.in>'
+export const FROM_EMAIL = process.env.EMAIL_FROM ?? 'Event Sphere <noreply@eventnest.in>'
 export const SUPPORT_EMAIL = 'support@eventnest.in'
 
 export interface EmailOptions {
@@ -61,14 +61,14 @@ export function buildEmailHtml(title: string, body: string): string {
 <body>
   <div class="container">
     <div class="header">
-      <h1>🎉 EventNest</h1>
+      <h1>🎉 Event Sphere</h1>
       <p>Your complete event planning platform</p>
     </div>
     <div class="body">
       ${body}
     </div>
     <div class="footer">
-      <p>© 2024 EventNest. All rights reserved.</p>
+      <p>© 2024 Event Sphere. All rights reserved.</p>
       <p><a href="${process.env.NEXT_PUBLIC_APP_URL}">eventnest.in</a> · <a href="${process.env.NEXT_PUBLIC_APP_URL}/support">Support</a></p>
     </div>
   </div>
@@ -80,12 +80,12 @@ export function buildEmailHtml(title: string, body: string): string {
 // Email templates
 export const emailTemplates = {
   welcome: (name: string, role: 'customer' | 'vendor') => ({
-    subject: 'Welcome to EventNest! 🎉',
+    subject: 'Welcome to Event Sphere! 🎉',
     html: buildEmailHtml(
-      'Welcome to EventNest',
+      'Welcome to Event Sphere',
       `
       <h2>Welcome, ${name}!</h2>
-      <p>We're thrilled to have you on EventNest — India's most complete event planning platform.</p>
+      <p>We're thrilled to have you on Event Sphere — India's most complete event planning platform.</p>
       ${role === 'customer'
         ? `<p>Start by creating your first event and discovering amazing vendors for it.</p>
            <a href="${process.env.NEXT_PUBLIC_APP_URL}/events/new" class="button">Create Your First Event</a>`
@@ -98,12 +98,12 @@ export const emailTemplates = {
   }),
 
   emailVerification: (name: string, verificationUrl: string) => ({
-    subject: 'Verify your EventNest email',
+    subject: 'Verify your Event Sphere email',
     html: buildEmailHtml(
       'Verify Your Email',
       `
       <h2>Hi ${name},</h2>
-      <p>Please verify your email address to complete your EventNest registration.</p>
+      <p>Please verify your email address to complete your Event Sphere registration.</p>
       <a href="${verificationUrl}" class="button">Verify Email Address</a>
       <p>This link expires in 24 hours. If you didn't create an account, you can safely ignore this email.</p>
       `
@@ -146,7 +146,7 @@ export const emailTemplates = {
       <p>Your booking with <strong>${vendorName}</strong> for <strong>${eventDate}</strong> has been confirmed.</p>
       <p><strong>Booking Reference:</strong> ${bookingNumber}</p>
       <a href="${bookingUrl}" class="button">View Booking Details</a>
-      <p>Keep all communication within EventNest to maintain a record and stay protected.</p>
+      <p>Keep all communication within Event Sphere to maintain a record and stay protected.</p>
       `
     ),
   }),

@@ -269,6 +269,7 @@ export interface Database {
           budget_range_min: number | null
           budget_range_max: number | null
           requirements: string | null
+          decline_reason: string | null
           status: 'sent' | 'viewed' | 'responded' | 'negotiating' | 'accepted' | 'rejected' | 'cancelled' | 'expired'
           ai_lead_score: number | null
           viewed_at: string | null
@@ -290,6 +291,7 @@ export interface Database {
           budget_range_min?: number | null
           budget_range_max?: number | null
           requirements?: string | null
+          decline_reason?: string | null
           status?: 'sent' | 'viewed' | 'responded' | 'negotiating' | 'accepted' | 'rejected' | 'cancelled' | 'expired'
           viewed_at?: string | null
           responded_at?: string | null
@@ -443,6 +445,7 @@ export interface Database {
           status?: 'draft' | 'sent' | 'viewed' | 'accepted' | 'rejected' | 'negotiating' | 'expired' | 'cancelled'
           version?: number
           parent_quotation_id?: string | null
+          responded_at?: string | null
         }
         Update: Partial<Database['public']['Tables']['quotations']['Insert']>
         Relationships: [
@@ -722,6 +725,8 @@ export interface Database {
           actual_amount: number | null
           status: 'planned' | 'quoted' | 'booked' | 'paid' | 'cancelled'
           is_ai_suggested: boolean
+          category: string | null
+          vendor_name: string | null
           notes: string | null
           created_at: string
           updated_at: string
@@ -739,6 +744,8 @@ export interface Database {
           actual_amount?: number | null
           status?: 'planned' | 'quoted' | 'booked' | 'paid' | 'cancelled'
           is_ai_suggested?: boolean
+          category?: string | null
+          vendor_name?: string | null
           notes?: string | null
         }
         Update: Partial<Database['public']['Tables']['budget_items']['Insert']>
@@ -798,6 +805,7 @@ export interface Database {
           title: string | null
           content: string
           is_pinned: boolean
+          color: string
           tags: string[]
           created_at: string
           updated_at: string
@@ -810,6 +818,8 @@ export interface Database {
           title?: string | null
           content: string
           is_pinned?: boolean
+          color?: string
+          updated_at?: string
           tags?: string[]
         }
         Update: Partial<Database['public']['Tables']['event_notes']['Insert']>
@@ -1092,12 +1102,14 @@ export interface Database {
         ]
       }
     }
-    Views: {}
+    Views: Record<string, never>
     Functions: {
+      transition_booking: { Args: { p_booking_id: string; p_status: string }; Returns: Database['public']['Tables']['bookings']['Row'] }
+      respond_to_quotation: { Args: { p_quotation_id: string; p_action: 'accept' | 'reject' }; Returns: Database['public']['Tables']['quotations']['Row'] }
       is_admin: { Args: Record<string, never>; Returns: boolean }
       my_vendor_id: { Args: Record<string, never>; Returns: string | null }
     }
-    Enums: {}
+    Enums: Record<string, never>
   }
 }
 

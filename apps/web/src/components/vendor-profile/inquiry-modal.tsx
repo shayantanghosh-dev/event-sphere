@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -16,7 +16,7 @@ import { createInquirySchema } from '@/lib/validations/event'
 type FormValues = z.infer<typeof createInquirySchema>
 
 interface InquiryModalProps {
-  vendor: { id: string; business_name: string; categories?: any[] }
+  vendor: { id: string; business_name: string; categories?: Array<{ id: string; name: string }> }
   eventId: string
   onClose: () => void
 }
@@ -24,7 +24,7 @@ interface InquiryModalProps {
 export function InquiryModal({ vendor, eventId, onClose }: InquiryModalProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [categories, setCategories] = useState<any[]>([])
+  const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([])
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<z.input<typeof createInquirySchema>, unknown, FormValues>({
     resolver: zodResolver(createInquirySchema),

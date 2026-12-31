@@ -3,10 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import {
-  MapPin, Star, CheckCircle2, Phone, Globe, MessageSquare,
-  ChevronRight, Package, Briefcase, ImageIcon, Shield
-} from 'lucide-react'
+import { MapPin, Star, CheckCircle2, MessageSquare, ImageIcon, Shield } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -15,7 +12,12 @@ import { formatCurrency, cn } from '@/lib/utils'
 import { InquiryModal } from '@/components/vendor-profile/inquiry-modal'
 
 interface VendorProfileClientProps {
-  vendor: any
+  vendor: import('@/types/database').VendorProfile & {
+    categories: Array<{ id: string; name: string; slug: string; icon?: string | null; is_primary: boolean }>;
+    services: Array<Pick<import('@/types/database').Database['public']['Tables']['vendor_services']['Row'], 'id' | 'name' | 'description' | 'base_price' | 'pricing_type' | 'unit' | 'inclusions'>>;
+    packages: Array<Pick<import('@/types/database').Database['public']['Tables']['vendor_packages']['Row'], 'id' | 'name' | 'description' | 'price' | 'min_guests' | 'max_guests' | 'inclusions' | 'is_popular'>>;
+    portfolio: Array<Pick<import('@/types/database').Database['public']['Tables']['vendor_portfolio_items']['Row'], 'id' | 'title' | 'media_url' | 'media_type' | 'thumbnail_url' | 'event_type' | 'is_featured'>>;
+  }
   eventId?: string
 }
 
@@ -23,7 +25,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
   const [showInquiry, setShowInquiry] = useState(false)
   const router = useRouter()
 
-  const primaryCategory = vendor.categories?.find((c: any) => c.is_primary) ?? vendor.categories?.[0]
+  const primaryCategory = vendor.categories?.find((c) => c.is_primary) ?? vendor.categories?.[0]
   const location = [vendor.city, vendor.state].filter(Boolean).join(', ')
 
   return (
@@ -177,7 +179,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
               <div>
                 <p className="text-sm font-medium text-blue-900 dark:text-blue-100">Verified Vendor</p>
                 <p className="text-xs text-blue-700 dark:text-blue-300">
-                  This vendor's identity and credentials have been verified by EventNest
+                  This vendor&apos;s identity and credentials have been verified by Event Sphere
                 </p>
               </div>
             </div>
@@ -186,7 +188,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
 
         {vendor.services?.length > 0 && (
           <TabsContent value="services" className="space-y-4">
-            {vendor.services.map((service: any) => (
+            {vendor.services.map((service) => (
               <div key={service.id} className="bg-card border rounded-xl p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
@@ -221,7 +223,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
 
         {vendor.packages?.length > 0 && (
           <TabsContent value="packages" className="grid sm:grid-cols-2 gap-4">
-            {vendor.packages.map((pkg: any) => (
+            {vendor.packages.map((pkg) => (
               <div
                 key={pkg.id}
                 className={cn(
@@ -268,7 +270,7 @@ export function VendorProfileClient({ vendor, eventId }: VendorProfileClientProp
         {vendor.portfolio?.length > 0 && (
           <TabsContent value="portfolio">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {vendor.portfolio.map((item: any) => (
+              {vendor.portfolio.map((item) => (
                 <div key={item.id} className="aspect-square rounded-xl overflow-hidden bg-muted relative group">
                   {item.media_type === 'image' ? (
                     <img

@@ -24,7 +24,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (!note) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const customerIdCheck = (note as any).event_workspaces?.events?.customer_id
+  const customerIdCheck = note.event_workspaces?.events?.customer_id
   if (note.author_id !== user.id && customerIdCheck !== user.id) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }

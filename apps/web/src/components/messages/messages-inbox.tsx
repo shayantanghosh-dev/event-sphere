@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import type { RealtimeChannel } from '@supabase/supabase-js'
+import type { Database } from '@/types/database'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Send, Loader2, MessageSquare } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -10,29 +12,35 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatRelativeTime, generateInitials, cn } from '@/lib/utils'
 
+type Party = { id: string; full_name: string; avatar_url: string | null }
+type Message = Database['public']['Tables']['messages']['Row'] & { sender: Party | null }
+type Conversation = Database['public']['Tables']['conversations']['Row'] & {
+  customer: Party | null; vendor: Party | null; inquiries: { subject: string } | null;
+  last_message: Pick<Message, 'created_at' | 'content'> | null; unread_count: number
+}
 interface MessagesInboxProps {
   currentUserId: string
   currentUser: { id: string; full_name?: string | null; avatar_url?: string | null } | null
   activeConversationId?: string
+  basePath?: string
 }
 
-export function MessagesInbox({ currentUserId, currentUser, activeConversationId }: MessagesInboxProps) {
+export function MessagesInbox({ currentUserId, currentUser, activeConversationId, basePath = "/messages" }: MessagesInboxProps) {
   const router = useRouter()
   const supabase = createClient()
 
-  const [conversations, setConversations] = useState<any[]>([])
+  const [conversations, setConversations] = useState<Conversation[]>([])
   const [convLoading, setConvLoading] = useState(true)
   const [activeId, setActiveId] = useState<string | null>(activeConversationId ?? null)
-  const [messages, setMessages] = useState<any[]>([])
+  const [messages, setMessages] = useState<Message[]>([])
   const [msgLoading, setMsgLoading] = useState(false)
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
-  const channelRef = useRef<any>(null)
+  const channelRef = useRef<RealtimeChannel | null>(null)
 
   // Load conversations list
   useEffect(() => {
-    setConvLoading(true)
     fetch('/api/v1/conversations?limit=50')
       .then((r) => r.json())
       .then((json) => {
@@ -45,7 +53,6 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
   useEffect(() => {
     if (!activeId) return
 
-    setMsgLoading(true)
     fetch(`/api/v1/conversations/${activeId}/messages`)
       .then((r) => r.json())
       .then((json) => {
@@ -81,7 +88,7 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
             .single()
 
           if (msg) {
-            setMessages((prev) => [...prev, msg])
+            setMessages((prev) => prev.some(m => m.id === msg.id) ? prev : [...prev, msg])
           }
         }
       )
@@ -120,13 +127,15 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
   }
 
   function selectConversation(id: string) {
+    setMsgLoading(true)
+    setMessages([])
     setActiveId(id)
-    router.push(`/messages/${id}`, { scroll: false })
+    router.push(`${basePath}/${id}`, { scroll: false })
   }
 
   const activeConv = conversations.find((c) => c.id === activeId)
 
-  function getOtherParty(conv: any) {
+  function getOtherParty(conv: Conversation) {
     return conv.customer_id === currentUserId ? conv.vendor : conv.customer
   }
 

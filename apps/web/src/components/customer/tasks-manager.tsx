@@ -208,7 +208,7 @@ export function TasksManager({ eventId, tasks: initialTasks }: Props) {
                 <Label>Priority</Label>
                 <select
                   value={form.priority}
-                  onChange={e => setForm(p => ({ ...p, priority: e.target.value as any }))}
+                  onChange={e => setForm(p => ({ ...p, priority: e.target.value as 'low' | 'medium' | 'high' | 'urgent' }))}
                   className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 >
                   <option value="low">Low</option>

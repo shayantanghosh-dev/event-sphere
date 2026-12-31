@@ -1,21 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, Star, Shield, Zap, Users, Building2, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, Shield, Zap, Users, Building2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { createClient } from '@/lib/supabase/server'
-
-async function getStats() {
-  try {
-    const supabase = await createClient()
-    const [{ count: vendors }, { count: events }] = await Promise.all([
-      supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }).eq('is_active', true),
-      supabase.from('events').select('*', { count: 'exact', head: true }).is('deleted_at', null),
-    ])
-    return { vendors: vendors ?? 0, events: events ?? 0 }
-  } catch {
-    return { vendors: 5000, events: 75000 }
-  }
-}
 
 const EVENT_TYPES = [
   { emoji: '💍', label: 'Weddings' },
@@ -30,7 +16,7 @@ const FEATURES = [
   {
     icon: Building2,
     title: 'Verified Vendor Marketplace',
-    description: 'Browse thousands of verified vendors across all categories. Compare portfolios, pricing, and reviews before making decisions.',
+    description: 'Browse vendor profiles across all categories. Compare portfolios, pricing, and reviews before making decisions.',
   },
   {
     icon: Zap,
@@ -45,7 +31,7 @@ const FEATURES = [
   {
     icon: Shield,
     title: 'Secure & Transparent',
-    description: 'Verified vendors, transparent pricing, protected payments, and dispute resolution — your event is in safe hands.',
+    description: 'Role-based access to private planning workspaces, clear quotations, and booking status tracking.',
   },
 ]
 
@@ -58,8 +44,7 @@ const VENDOR_CATEGORIES = [
   { name: 'Makeup', icon: '💄', count: '250+' },
 ]
 
-export default async function LandingPage() {
-  const stats = await getStats()
+export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
@@ -69,9 +54,9 @@ export default async function LandingPage() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-lg brand-gradient flex items-center justify-center">
-                <span className="text-white font-bold text-sm">EN</span>
+                <span className="text-white font-bold text-sm">ES</span>
               </div>
-              <span className="font-bold text-xl">EventNest</span>
+              <span className="font-bold text-base sm:text-xl whitespace-nowrap">Event Sphere</span>
             </div>
 
             <div className="hidden md:flex items-center gap-6 text-sm">
@@ -86,12 +71,12 @@ export default async function LandingPage() {
               </Link>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 sm:gap-3">
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/login">Sign in</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/register">Get started free</Link>
+                <Link href="/register"><span className="hidden sm:inline">Get started free</span><span className="sm:hidden">Register</span></Link>
               </Button>
             </div>
           </div>
@@ -103,7 +88,7 @@ export default async function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
           <div className="text-center max-w-4xl mx-auto">
             <Badge variant="brand" className="mb-6 px-4 py-1.5">
-              🇮🇳 Built for India's event industry
+              Built for India&apos;s event industry
             </Badge>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
@@ -152,10 +137,10 @@ export default async function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
             {[
-              { value: '50,000+', label: 'Happy Customers' },
-              { value: `${stats.vendors.toLocaleString()}+`, label: 'Verified Vendors' },
-              { value: `${stats.events.toLocaleString()}+`, label: 'Events Planned' },
-              { value: '₹500 Cr+', label: 'Event Value Managed' },
+              { value: 'Plan', label: 'Event workspace' },
+              { value: 'Discover', label: 'Vendor profiles' },
+              { value: 'Compare', label: 'Quotations' },
+              { value: 'Track', label: 'Bookings' },
             ].map((stat) => (
               <div key={stat.label}>
                 <div className="text-3xl font-bold text-primary">{stat.value}</div>
@@ -170,9 +155,9 @@ export default async function LandingPage() {
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Everything you need, nothing you don't</h2>
+            <h2 className="text-3xl font-bold mb-4">Everything you need, nothing you don&apos;t</h2>
             <p className="text-muted-foreground max-w-xl mx-auto">
-              EventNest gives you a complete toolkit to plan any event — from intimate gatherings to
+              Event Sphere gives you a complete toolkit to plan any event — from intimate gatherings to
               grand celebrations.
             </p>
           </div>
@@ -212,12 +197,12 @@ export default async function LandingPage() {
             {VENDOR_CATEGORIES.map((cat) => (
               <Link
                 key={cat.name}
-                href={`/categories/${cat.name.toLowerCase().replace(/\s+/g, '-')}`}
+                href="/categories"
                 className="flex flex-col items-center gap-2 p-4 rounded-2xl border bg-card hover:shadow-md hover:border-primary/50 transition-all duration-200 text-center"
               >
                 <span className="text-3xl">{cat.icon}</span>
                 <span className="font-medium text-sm">{cat.name}</span>
-                <span className="text-xs text-muted-foreground">{cat.count}</span>
+                
               </Link>
             ))}
           </div>
@@ -231,7 +216,7 @@ export default async function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section className="py-20">
+      <section id="how-it-works" className="py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold mb-4">Plan your event in 4 simple steps</h2>
@@ -264,7 +249,7 @@ export default async function LandingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Are you an event service provider?</h2>
           <p className="text-white/80 text-lg mb-8">
-            Join thousands of vendors growing their business on EventNest. Get discovered by
+            Create a vendor profile on Event Sphere. Get discovered by
             customers planning their dream events.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -272,14 +257,14 @@ export default async function LandingPage() {
               <Link href="/register?role=vendor">List your business free</Link>
             </Button>
             <Button size="lg" variant="outline" className="text-white border-white/30 hover:bg-white/10" asChild>
-              <Link href="/vendor/pricing">View vendor plans</Link>
+              <Link href="/register?role=vendor">List your business</Link>
             </Button>
           </div>
 
           <div className="mt-12 grid grid-cols-3 gap-6">
             {[
               { icon: '🎯', text: 'Targeted leads from relevant customers' },
-              { icon: '📊', text: 'Business analytics and insights' },
+              { icon: '📊', text: 'Inquiry and booking tracking' },
               { icon: '⭐', text: 'Build trust with verified badge' },
             ].map((item) => (
               <div key={item.text} className="flex flex-col items-center gap-2">
@@ -300,10 +285,10 @@ export default async function LandingPage() {
                 <div className="h-7 w-7 rounded-lg brand-gradient flex items-center justify-center">
                   <span className="text-white font-bold text-xs">EN</span>
                 </div>
-                <span className="font-bold">EventNest</span>
+                <span className="font-bold">Event Sphere</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                India&apos;s most complete event planning platform.
+                Event planning and vendor discovery in one workspace.
               </p>
             </div>
 
@@ -313,22 +298,22 @@ export default async function LandingPage() {
                 links: [
                   { href: '/register', label: 'Create Account' },
                   { href: '/vendors', label: 'Browse Vendors' },
-                  { href: '/how-it-works', label: 'How It Works' },
+                  { href: '#how-it-works', label: 'How It Works' },
                 ],
               },
               {
                 title: 'For Vendors',
                 links: [
                   { href: '/register?role=vendor', label: 'List Your Business' },
-                  { href: '/vendor/pricing', label: 'Vendor Plans' },
-                  { href: '/vendor/login', label: 'Vendor Login' },
+                  { href: '/register?role=vendor', label: 'Vendor registration' },
+                  { href: '/login', label: 'Vendor Login' },
                 ],
               },
               {
                 title: 'Company',
                 links: [
-                  { href: '/about', label: 'About Us' },
-                  { href: '/contact', label: 'Contact' },
+                  { href: '#how-it-works', label: 'About Us' },
+                  { href: '/register', label: 'Create account' },
                   { href: '/privacy', label: 'Privacy Policy' },
                   { href: '/terms', label: 'Terms of Service' },
                 ],
@@ -354,12 +339,12 @@ export default async function LandingPage() {
 
           <div className="border-t pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
-              © 2024 EventNest. All rights reserved. Made with ❤️ for India.
+              Event Sphere · Portfolio application
             </p>
             <div className="flex items-center gap-4 text-sm text-muted-foreground">
               <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
               <Link href="/terms" className="hover:text-foreground">Terms</Link>
-              <Link href="/sitemap.xml" className="hover:text-foreground">Sitemap</Link>
+
             </div>
           </div>
         </div>

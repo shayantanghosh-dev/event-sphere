@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { BudgetManager } from '@/components/customer/budget-manager'
 
-export const metadata = { title: 'Budget — EventNest' }
+export const metadata = { title: 'Budget — Event Sphere' }
 
 export default async function BudgetPage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { VendorProfileEditor } from '@/components/vendor/vendor-profile-editor'
 
-export const metadata = { title: 'Edit Profile — EventNest Vendor' }
+export const metadata = { title: 'Edit Profile — Event Sphere Vendor' }
 
 export default async function VendorProfilePage() {
   const supabase = await createClient()
@@ -37,7 +37,7 @@ export default async function VendorProfilePage() {
         </p>
       </div>
       <VendorProfileEditor
-        vendorProfile={vendorProfile as any}
+        vendorProfile={vendorProfile}
         categories={categories ?? []}
         currentMappings={mappings ?? []}
       />

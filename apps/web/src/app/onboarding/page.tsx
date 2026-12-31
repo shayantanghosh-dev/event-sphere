@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CustomerOnboarding } from '@/components/onboarding/customer-onboarding'
 
-export const metadata = { title: 'Welcome to EventNest' }
+export const metadata = { title: 'Welcome to Event Sphere' }
 
 export default async function OnboardingPage() {
   const supabase = await createClient()
@@ -28,7 +28,7 @@ export default async function OnboardingPage() {
         <div className="text-center mb-8">
           <p className="text-2xl mb-2">🎉</p>
           <h1 className="text-3xl font-bold">Welcome, {profile.full_name?.split(' ')[0]}!</h1>
-          <p className="text-muted-foreground mt-2">Let's set up your account in 60 seconds</p>
+          <p className="text-muted-foreground mt-2">Let&apos;s set up your account in 60 seconds</p>
         </div>
         <CustomerOnboarding userId={user.id} />
       </div>

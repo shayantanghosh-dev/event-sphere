@@ -4,14 +4,13 @@ import { createClient } from '@/lib/supabase/server'
 import { Badge } from '@/components/ui/badge'
 import { formatRelativeTime, formatCurrency } from '@/lib/utils'
 
-export const metadata = { title: 'Inquiries — EventNest Vendor' }
+export const metadata = { title: 'Inquiries — Event Sphere Vendor' }
 
 const STATUS_COLORS: Record<string, 'default' | 'warning' | 'success' | 'destructive' | 'secondary'> = {
-  pending: 'warning',
+  sent: 'warning',
   responded: 'default',
-  quoted: 'info' as any,
   accepted: 'success',
-  declined: 'destructive',
+  rejected: 'destructive',
   expired: 'secondary',
 }
 
@@ -39,8 +38,8 @@ export default async function VendorInquiriesPage() {
     .eq('vendor_id', vendorProfile.id)
     .order('created_at', { ascending: false })
 
-  const pending = inquiries?.filter((i) => i.status === 'pending') ?? []
-  const others = inquiries?.filter((i) => i.status !== 'pending') ?? []
+  const pending = inquiries?.filter((i) => i.status === 'sent') ?? []
+  const others = inquiries?.filter((i) => i.status !== 'sent') ?? []
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
@@ -57,7 +56,7 @@ export default async function VendorInquiriesPage() {
             New ({pending.length})
           </h2>
           <div className="space-y-3">
-            {pending.map((inq: any) => (
+            {pending.map((inq) => (
               <InquiryRow key={inq.id} inquiry={inq} />
             ))}
           </div>
@@ -70,7 +69,7 @@ export default async function VendorInquiriesPage() {
             All inquiries
           </h2>
           <div className="space-y-3">
-            {others.map((inq: any) => (
+            {others.map((inq) => (
               <InquiryRow key={inq.id} inquiry={inq} />
             ))}
           </div>
@@ -87,7 +86,7 @@ export default async function VendorInquiriesPage() {
   )
 }
 
-function InquiryRow({ inquiry }: { inquiry: any }) {
+function InquiryRow({ inquiry }: { inquiry: Pick<import('@/types/database').Inquiry, 'id' | 'subject' | 'status' | 'created_at' | 'event_date' | 'guest_count' | 'budget_range_min' | 'budget_range_max'> & { events: { name: string; type: string; city: string } | null; customer: { full_name: string } | null } }) {
   return (
     <Link href={`/vendor/inquiries/${inquiry.id}`}>
       <div className="bg-card border rounded-xl p-4 hover:shadow-sm transition-shadow flex items-start gap-4">

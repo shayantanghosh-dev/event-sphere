@@ -30,8 +30,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const { data, error } = await supabase
-    .from('vendor_reviews')
-    .update({ status: parsed.data.status })
+    .from('reviews')
+    .update({ is_published: parsed.data.status === 'published', is_flagged: parsed.data.status === 'flagged', moderated_by: user.id, moderated_at: new Date().toISOString() })
     .eq('id', id)
     .select()
     .single()

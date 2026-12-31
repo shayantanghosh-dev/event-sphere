@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { VendorServicesManager } from '@/components/vendor/vendor-services-manager'
 
-export const metadata = { title: 'Services — EventNest Vendor' }
+export const metadata = { title: 'Services — Event Sphere Vendor' }
 
 export default async function VendorServicesPage() {
   const supabase = await createClient()

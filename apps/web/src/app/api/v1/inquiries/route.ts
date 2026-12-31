@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import { createInquirySchema } from '@/lib/validations/event'
-import { sendEmail, emailTemplates } from '@/lib/email/resend'
 
 export async function GET(request: NextRequest) {
   const supabase = await createClient()
@@ -137,72 +136,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: inquiryError.message }, { status: 500 })
   }
 
-  // Create conversation thread
-  const { data: conversation } = await supabase
-    .from('conversations')
-    .insert({
-      inquiry_id: inquiry.id,
-      customer_id: user.id,
-      vendor_id: vendor.user_id,
-    })
-    .select()
-    .single()
-
-  // Send opening message
-  if (conversation) {
-    await supabase.from('messages').insert({
-      conversation_id: conversation.id,
-      sender_id: user.id,
-      type: 'text',
-      content: data.message,
-    })
-
-    // Update shortlist status
-    await supabase
-      .from('event_vendor_shortlists')
-      .upsert({
-        event_id: data.event_id,
-        vendor_id: data.vendor_id,
-        status: 'inquired',
-      })
-
-    // Create notification for vendor
-    await supabase.from('notifications').insert({
-      user_id: vendor.user_id,
-      type: 'new_inquiry',
-      title: 'New inquiry received',
-      body: `${data.subject} — for ${event.name}`,
-      resource_type: 'inquiry',
-      resource_id: inquiry.id,
-      action_url: `/vendor/inquiries/${inquiry.id}`,
-    })
-
-    // Send email to vendor
-    const { data: vendorUserProfile } = await supabase
-      .from('user_profiles')
-      .select('full_name')
-      .eq('id', vendor.user_id)
-      .single()
-
-    const { data: customerProfile } = await supabase
-      .from('user_profiles')
-      .select('full_name')
-      .eq('id', user.id)
-      .single()
-
-    if (vendorUserProfile && customerProfile) {
-      const emailData = emailTemplates.newInquiry(
-        vendorUserProfile.full_name,
-        customerProfile.full_name,
-        event.type,
-        `${process.env.NEXT_PUBLIC_APP_URL}/vendor/inquiries/${inquiry.id}`
-      )
-      const { data: vendorAuthUser } = await supabase.auth.admin.getUserById(vendor.user_id)
-      if (vendorAuthUser.user?.email) {
-        await sendEmail({ to: vendorAuthUser.user.email, ...emailData })
-      }
-    }
-  }
-
+  // The migration creates the conversation, opening message and notification atomically.
+  const { data: conversation, error: conversationError } = await supabase.from('conversations')
+    .select('*').eq('inquiry_id', inquiry.id).single()
+  if (conversationError) return NextResponse.json({ error: 'Conversation unavailable' }, { status: 500 })
   return NextResponse.json({ success: true, data: { inquiry, conversation } }, { status: 201 })
 }

@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const statusUpdateSchema = z.object({
-  status: z.enum(['accepted', 'declined', 'cancelled']),
+  status: z.enum(['accepted', 'rejected', 'cancelled']),
   decline_reason: z.string().max(500).optional(),
 })
 
@@ -19,7 +19,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       *,
       vendor_profiles (id, business_name, slug, logo_url, avg_rating, verification_badge, city, state),
       events (id, name, type, event_date, city, guest_count, budget_total),
-      quotations (id, status, total_amount, created_at, expires_at)
+      quotations (id, status, total_amount, created_at, valid_until)
     `)
     .eq('id', id)
     .single()
@@ -82,15 +82,15 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (status === 'cancelled' && !isCustomer) {
     return NextResponse.json({ error: 'Only the customer can cancel' }, { status: 403 })
   }
-  if ((status === 'accepted' || status === 'declined') && !isVendor) {
+  if ((status === 'accepted' || status === 'rejected') && !isVendor) {
     return NextResponse.json({ error: 'Only the vendor can accept or decline' }, { status: 403 })
   }
 
-  if (inquiry.status !== 'pending') {
+  if (!['sent', 'viewed'].includes(inquiry.status)) {
     return NextResponse.json({ error: `Cannot update inquiry in status: ${inquiry.status}` }, { status: 400 })
   }
 
-  const updateData: Record<string, unknown> = { status }
+  const updateData: import('@/types/database').Database['public']['Tables']['inquiries']['Update'] = { status }
   if (decline_reason) updateData.decline_reason = decline_reason
   if (status === 'accepted') updateData.responded_at = new Date().toISOString()
 
@@ -108,7 +108,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (notifyUserId) {
     const notifMap = {
       accepted: { title: 'Inquiry accepted', body: 'The vendor has accepted your inquiry', type: 'inquiry_accepted' },
-      declined: { title: 'Inquiry declined', body: 'The vendor has declined your inquiry', type: 'inquiry_declined' },
+      rejected: { title: 'Inquiry declined', body: 'The vendor has declined your inquiry', type: 'inquiry_declined' },
       cancelled: { title: 'Inquiry cancelled', body: 'The customer has cancelled the inquiry', type: 'inquiry_cancelled' },
     }
     const notif = notifMap[status]

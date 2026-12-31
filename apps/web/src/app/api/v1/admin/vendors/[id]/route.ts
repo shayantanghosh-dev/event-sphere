@@ -9,7 +9,7 @@ const updateSchema = z.object({
   rejection_reason: z.string().max(500).optional(),
 })
 
-async function requireAdmin(supabase: any, userId: string): Promise<boolean> {
+async function requireAdmin(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<boolean> {
   const { data } = await supabase
     .from('user_profiles')
     .select('role')
@@ -37,25 +37,23 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     )
   }
 
-  const updateData: Record<string, unknown> = {}
+  const updateData: import('@/types/database').Database['public']['Tables']['vendor_profiles']['Update'] = {}
   if (parsed.data.verification_status !== undefined) {
-    updateData.verification_status = parsed.data.verification_status
+    updateData.is_verified = parsed.data.verification_status === 'verified'
     if (parsed.data.verification_status === 'verified') {
-      updateData.verification_badge = true
-      updateData.verified_at = new Date().toISOString()
-    } else if (parsed.data.verification_status === 'rejected') {
-      updateData.verification_badge = false
+      updateData.verification_badge = 'basic'
+    } else {
+      updateData.verification_badge = 'none'
     }
   }
   if (parsed.data.is_active !== undefined) updateData.is_active = parsed.data.is_active
   if (parsed.data.is_featured !== undefined) updateData.is_featured = parsed.data.is_featured
-  if (parsed.data.rejection_reason) updateData.rejection_reason = parsed.data.rejection_reason
 
   const { data, error } = await supabase
     .from('vendor_profiles')
     .update(updateData)
     .eq('id', id)
-    .select('id, user_id, verification_status, is_active')
+    .select('id, user_id, is_verified, is_active')
     .single()
 
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })

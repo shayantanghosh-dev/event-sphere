@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Pencil, Trash2, Loader2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
+import { Plus, Pencil, Trash2, Loader2, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { vendorServiceSchema, type VendorServiceInput } from '@/lib/validations/vendor'
-import { formatCurrency, cn } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
 
 interface Service {
   id: string
@@ -77,7 +77,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
     reset({
       name: service.name,
       description: service.description ?? '',
-      pricing_type: service.pricing_type as any,
+      pricing_type: service.pricing_type as VendorServiceInput['pricing_type'],
       base_price: service.base_price ?? undefined,
       unit: service.unit ?? '',
       min_guests: service.min_guests ?? undefined,
@@ -209,7 +209,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label>Pricing type *</Label>
-                <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as any)}>
+                <Select value={watch('pricing_type')} onValueChange={v => setValue('pricing_type', v as VendorServiceInput['pricing_type'])}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{PRICING_TYPES.map(pt => <SelectItem key={pt.value} value={pt.value}>{pt.label}</SelectItem>)}</SelectContent>
                 </Select>
@@ -247,7 +247,7 @@ export function VendorServicesManager({ vendorId, services: initialServices, cat
 
             {/* Inclusions */}
             <div className="space-y-2">
-              <Label>What's included</Label>
+              <Label>What&apos;s included</Label>
               <div className="flex gap-2">
                 <Input value={newInclusion} onChange={e => setNewInclusion(e.target.value)} placeholder="e.g. 8 hours of coverage" onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); if (newInclusion.trim()) { setInclusions(p => [...p, newInclusion.trim()]); setNewInclusion('') }}}} className="flex-1" />
                 <Button type="button" variant="outline" size="sm" onClick={() => { if (newInclusion.trim()) { setInclusions(p => [...p, newInclusion.trim()]); setNewInclusion('') }}}>Add</Button>

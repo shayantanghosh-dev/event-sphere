@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
 import { Eye, EyeOff, Mail, Lock, User, Building2, Users } from 'lucide-react'
 import { toast } from 'sonner'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -32,7 +32,7 @@ const ROLES = [
   },
 ]
 
-export function RegisterForm() {
+export function RegisterForm({ initialRole = "customer" }: { initialRole?: "customer" | "vendor" }) {
   const [showPassword, setShowPassword] = useState(false)
   const [success, setSuccess] = useState(false)
 
@@ -44,7 +44,7 @@ export function RegisterForm() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { role: 'customer' },
+    defaultValues: { role: initialRole },
   })
 
   const selectedRole = watch('role')
@@ -122,6 +122,7 @@ export function RegisterForm() {
         {errors.role && <p className="text-xs text-destructive">{errors.role.message}</p>}
       </div>
 
+      {process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true" && <>
       <Button
         type="button"
         variant="outline"
@@ -154,6 +155,7 @@ export function RegisterForm() {
         <span className="text-xs text-muted-foreground">or</span>
         <Separator className="flex-1" />
       </div>
+      </>}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
@@ -207,6 +209,7 @@ export function RegisterForm() {
             <button
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((v) => !v)}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

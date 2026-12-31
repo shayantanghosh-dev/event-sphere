@@ -27,35 +27,36 @@ export async function POST(request: NextRequest) {
   // Verify booking belongs to customer and is completed
   const { data: booking } = await supabase
     .from('bookings')
-    .select('id, customer_id, vendor_id, status')
+    .select('id, customer_id, vendor_id, event_id, status')
     .eq('id', booking_id)
     .eq('customer_id', user.id)
     .single()
 
   if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
   if (booking.vendor_id !== vendor_id) return NextResponse.json({ error: 'Vendor mismatch' }, { status: 400 })
-  if (!['completed', 'confirmed'].includes(booking.status)) {
+  if (booking.status !== 'completed') {
     return NextResponse.json({ error: 'Can only review completed bookings' }, { status: 400 })
   }
 
   // Check for duplicate
   const { data: existing } = await supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .select('id')
     .eq('booking_id', booking_id)
-    .eq('reviewer_id', user.id)
+    .eq('customer_id', user.id)
     .single()
 
   if (existing) return NextResponse.json({ error: 'You have already reviewed this booking' }, { status: 409 })
 
   const { data: review, error } = await supabase
-    .from('vendor_reviews')
+    .from('reviews')
     .insert({
       vendor_id,
-      reviewer_id: user.id,
+      customer_id: user.id,
       booking_id,
       ...reviewData,
-      status: 'published',
+      event_id: booking.event_id,
+      is_published: true,
     })
     .select()
     .single()

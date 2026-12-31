@@ -1,11 +1,11 @@
-import Link from 'next/link'
+
 import { redirect } from 'next/navigation'
 import { ShieldX } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { Button } from '@/components/ui/button'
 import { signOut } from '@/lib/auth/actions'
 
-export const metadata = { title: 'Account Suspended — EventNest' }
+export const metadata = { title: 'Account Suspended — Event Sphere' }
 
 export default async function SuspendedPage() {
   const supabase = await createClient()
@@ -27,7 +27,7 @@ export default async function SuspendedPage() {
         </div>
         <h1 className="text-2xl font-bold mb-2">Account Suspended</h1>
         <p className="text-muted-foreground mb-4">
-          Your EventNest account has been suspended. You cannot access the platform at this time.
+          Your Event Sphere account has been suspended. You cannot access the platform at this time.
         </p>
         {profile?.suspension_reason && (
           <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4 mb-6 text-sm text-left">

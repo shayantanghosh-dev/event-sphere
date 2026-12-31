@@ -30,12 +30,13 @@ interface VendorCardProps {
     categories?: Array<{ name: string; slug: string }>
     ai_match_score?: number
   }
+  initialFavorite?: boolean
   eventId?: string
   view?: 'grid' | 'list'
 }
 
-export function VendorCard({ vendor, eventId, view = 'grid' }: VendorCardProps) {
-  const [isFavorited, setIsFavorited] = useState(false)
+export function VendorCard({ vendor, eventId, view = 'grid', initialFavorite = false }: VendorCardProps) {
+  const [isFavorited, setIsFavorited] = useState(initialFavorite)
 
   const priceLabel = vendor.base_price
     ? vendor.pricing_type === 'custom'
@@ -45,9 +46,16 @@ export function VendorCard({ vendor, eventId, view = 'grid' }: VendorCardProps) 
 
   async function toggleFavorite(e: React.MouseEvent) {
     e.preventDefault()
-    setIsFavorited((v) => !v)
-    // API call would go here
-    toast.success(isFavorited ? 'Removed from favorites' : 'Added to favorites')
+    e.stopPropagation()
+    const saved = !isFavorited
+    try {
+      const response=await fetch('/api/v1/favorites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({vendor_id:vendor.id,saved})})
+      const data=await response.json()
+      if(!response.ok) throw new Error(data.error ?? 'Unable to update favorites')
+      setIsFavorited(saved)
+      toast.success(saved ? 'Added to favorites' : 'Removed from favorites')
+    }catch(error){toast.error(error instanceof Error ? error.message : 'Please sign in to save vendors')}
+
   }
 
   if (view === 'list') {

@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { TasksManager } from '@/components/customer/tasks-manager'
 
-export const metadata = { title: 'Tasks — EventNest' }
+export const metadata = { title: 'Tasks — Event Sphere' }
 
 export default async function TasksPage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params

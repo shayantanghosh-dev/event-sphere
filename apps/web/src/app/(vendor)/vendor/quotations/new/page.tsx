@@ -4,7 +4,7 @@ import { QuotationBuilder } from '@/components/vendor/quotation-builder'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 
-export const metadata = { title: 'New Quotation — EventNest Vendor' }
+export const metadata = { title: 'New Quotation — Event Sphere Vendor' }
 
 export default async function NewQuotationPage({ searchParams }: { searchParams: Promise<{ inquiry_id?: string }> }) {
   const { inquiry_id } = await searchParams
@@ -31,7 +31,7 @@ export default async function NewQuotationPage({ searchParams }: { searchParams:
 
   if (!inquiry) notFound()
 
-  const event = inquiry.events as any
+  const event = inquiry.events
 
   return (
     <div className="p-6 max-w-3xl mx-auto">

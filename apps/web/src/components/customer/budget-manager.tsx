@@ -13,13 +13,13 @@ import { formatCurrency } from '@/lib/utils'
 
 interface BudgetItem {
   id: string
-  title: string
+  name: string
   category: string | null
   estimated_amount: number
   actual_amount: number | null
   vendor_name: string | null
   notes: string | null
-  is_paid: boolean
+  status: 'planned' | 'quoted' | 'booked' | 'paid' | 'cancelled'
 }
 
 interface Props {
@@ -56,13 +56,13 @@ export function BudgetManager({ eventId, totalBudget, items: initialItems }: Pro
 
   function openEdit(item: BudgetItem) {
     setForm({
-      title: item.title,
+      title: item.name,
       category: item.category ?? '',
       estimated_amount: String(item.estimated_amount),
       actual_amount: item.actual_amount != null ? String(item.actual_amount) : '',
       vendor_name: item.vendor_name ?? '',
       notes: item.notes ?? '',
-      is_paid: item.is_paid,
+      is_paid: item.status === 'paid',
     })
     setEditingId(item.id)
     setShowForm(true)
@@ -76,13 +76,13 @@ export function BudgetManager({ eventId, totalBudget, items: initialItems }: Pro
     setSaving(true)
     try {
       const payload = {
-        title: form.title,
+        name: form.title,
         category: form.category || undefined,
         estimated_amount: parseFloat(form.estimated_amount),
         actual_amount: form.actual_amount ? parseFloat(form.actual_amount) : undefined,
         vendor_name: form.vendor_name || undefined,
         notes: form.notes || undefined,
-        is_paid: form.is_paid,
+        status: form.is_paid ? 'paid' : 'planned',
       }
 
       const url = editingId
@@ -135,10 +135,10 @@ export function BudgetManager({ eventId, totalBudget, items: initialItems }: Pro
     const res = await fetch(`/api/v1/events/${eventId}/budget/${item.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_paid: !item.is_paid }),
+      body: JSON.stringify({ status: item.status === 'paid' ? 'planned' : 'paid' }),
     })
     if (res.ok) {
-      setItems(prev => prev.map(i => i.id === item.id ? { ...i, is_paid: !i.is_paid } : i))
+      setItems(prev => prev.map(i => i.id === item.id ? { ...i, status: i.status === 'paid' ? 'planned' : 'paid' } : i))
     }
   }
 
@@ -184,11 +184,11 @@ export function BudgetManager({ eventId, totalBudget, items: initialItems }: Pro
           {items.map(item => (
             <div key={item.id} className="bg-card border rounded-xl p-4 flex items-center gap-4">
               <button onClick={() => togglePaid(item)} className="shrink-0">
-                <CheckCircle2 className={`h-5 w-5 ${item.is_paid ? 'text-emerald-500 fill-emerald-500' : 'text-muted-foreground'}`} />
+                <CheckCircle2 className={`h-5 w-5 ${item.status === 'paid' ? 'text-emerald-500 fill-emerald-500' : 'text-muted-foreground'}`} />
               </button>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={`text-sm font-medium ${item.is_paid ? 'line-through text-muted-foreground' : ''}`}>{item.title}</span>
+                  <span className={`text-sm font-medium ${item.status === 'paid' ? 'line-through text-muted-foreground' : ''}`}>{item.name}</span>
                   {item.category && <Badge variant="secondary" className="text-xs">{item.category}</Badge>}
                 </div>
                 {item.vendor_name && <p className="text-xs text-muted-foreground">{item.vendor_name}</p>}

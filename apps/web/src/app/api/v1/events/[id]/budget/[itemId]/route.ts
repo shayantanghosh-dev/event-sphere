@@ -3,13 +3,13 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const updateSchema = z.object({
-  title: z.string().min(1).max(200).optional(),
+  name: z.string().min(1).max(200).optional(),
   category: z.string().max(100).optional(),
   estimated_amount: z.coerce.number().min(0).optional(),
   actual_amount: z.coerce.number().min(0).optional(),
   vendor_name: z.string().max(200).optional(),
   notes: z.string().max(500).optional(),
-  is_paid: z.boolean().optional(),
+  status: z.enum(['planned','paid','cancelled','quoted','booked']).optional(),
 })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string; itemId: string }> }) {
@@ -28,7 +28,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const eventCustomerId = (item as any).event_workspaces?.events?.customer_id
+  const eventCustomerId = item.event_workspaces?.events?.customer_id
   if (eventCustomerId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await request.json()
@@ -66,7 +66,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
 
   if (!item) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-  const eventCustomerId = (item as any).event_workspaces?.events?.customer_id
+  const eventCustomerId = item.event_workspaces?.events?.customer_id
   if (eventCustomerId !== user.id) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { error } = await supabase.from('budget_items').delete().eq('id', itemId)

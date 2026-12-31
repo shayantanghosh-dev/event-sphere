@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { VendorAvailabilityCalendar } from '@/components/vendor/vendor-availability-calendar'
 
-export const metadata = { title: 'Availability — EventNest Vendor' }
+export const metadata = { title: 'Availability — Event Sphere Vendor' }
 
 export default async function VendorAvailabilityPage() {
   const supabase = await createClient()
@@ -35,7 +35,7 @@ export default async function VendorAvailabilityPage() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Availability</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Mark your calendar so clients know when you're free. Booked dates are set automatically.
+          Mark your calendar so clients know when you&apos;re free. Booked dates are set automatically.
         </p>
       </div>
       <VendorAvailabilityCalendar initialData={availability ?? []} />

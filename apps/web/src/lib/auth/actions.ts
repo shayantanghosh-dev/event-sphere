@@ -77,6 +77,7 @@ export async function signOut() {
 }
 
 export async function signInWithGoogle() {
+  if (process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED !== 'true') return { error: 'Google sign-in is not configured.' }
   const supabase = await createClient()
 
   const { data, error } = await supabase.auth.signInWithOAuth({

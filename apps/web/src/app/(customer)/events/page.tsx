@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EventCard } from '@/components/customer/event-card'
 
-export const metadata = { title: 'My Events — EventNest' }
+export const metadata = { title: 'My Events — Event Sphere' }
 
 async function EventsList() {
   const supabase = await createClient()
@@ -64,7 +64,7 @@ async function EventsList() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {upcoming.map((event) => (
-              <EventCard key={event.id} event={event as any} />
+              <EventCard key={event.id} event={{...event, event_workspaces: event.event_workspaces ? [event.event_workspaces].flat() : []}} />
             ))}
           </div>
         </section>
@@ -77,7 +77,7 @@ async function EventsList() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {past.map((event) => (
-              <EventCard key={event.id} event={event as any} isPast />
+              <EventCard key={event.id} event={{...event, event_workspaces: event.event_workspaces ? [event.event_workspaces].flat() : []}} isPast />
             ))}
           </div>
         </section>

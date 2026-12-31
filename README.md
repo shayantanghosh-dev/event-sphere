@@ -5,6 +5,7 @@
 <p align="center">
 <a href="https://event-sphere-delta-wheat.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-4F46E5?style=flat-square&logo=vercel&logoColor=white" alt="Live demo"/></a>
 <a href="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/demo-verification.yml"><img src="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/demo-verification.yml/badge.svg?branch=master" alt="Demo verification"/></a>
+<a href="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/full-stack-verification.yml"><img src="https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/full-stack-verification.yml/badge.svg?branch=master" alt="Full-stack verification"/></a>
 <a href="https://nextjs.org/docs"><img src="https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js"/></a>
 <a href="https://www.typescriptlang.org/docs/"><img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript"/></a>
 <a href="https://supabase.com/docs"><img src="https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=black" alt="Supabase"/></a>
@@ -20,7 +21,7 @@
 
 ## Overview
 
-Event Sphere is an event-planning and vendor marketplace application. Its Next.js monorepo models customer, vendor and administrator roles, event workspaces, inquiries, quotations, conversations and vendor profiles with PostgreSQL and Supabase Auth. The existing full-stack source uses the earlier EventNest product name in some screens.
+Event Sphere is an event-planning and vendor marketplace application. Its Next.js monorepo models customer, vendor and administrator roles, event workspaces, inquiries, quotations, conversations and vendor profiles with PostgreSQL and Supabase Auth. The original application includes customer workspaces, vendor services and portfolios, inquiries, quotation and booking workflows, messaging, reviews and role-based administration.
 
 The public **free-tier portfolio demo** is a separately deployed, browser-only planning workspace. It has real interactive functionality with fictional data; it does not require credentials or connect to the production database, send inquiries, or accept payments. This separation protects existing Supabase projects and keeps the initial frontend fast.
 
@@ -38,8 +39,8 @@ The public **free-tier portfolio demo** is a separately deployed, browser-only p
 | Tasks and notes | Create, complete, remove, persist locally | Event-scoped database API |
 | Budget | Add/remove estimated costs and adjust limit | Budget item API and workspace counters |
 | Vendor directory | Search/category filters, shortlist, simulated inquiry | Search and vendor profile, services, packages |
-| Accounts | No credentials in the demo | Supabase Auth, customer/vendor/admin routing |
-| Collaboration | Simulated inquiry only | Inquiries, quotations and conversations |
+| Accounts | No credentials in the demo | Supabase Auth, customer/vendor/admin routing, profile and password recovery |
+| Collaboration | Simulated inquiry only | Inquiries, quotations, conversations, atomic booking acceptance and completed-booking reviews |
 | Administration | Not exposed | Vendor, user, review and category management |
 
 The public demo uses fictional vendors, prices and events. All changes stay in browser storage. No verified marketplace network, booking or payment service is claimed.
@@ -74,7 +75,7 @@ python -m http.server 8080 --directory demo
 node --test demo-tests/model.test.mjs
 ```
 
-For the full stack, provision a **dedicated** Supabase project (never reuse another product's database), apply the four migrations in order to an empty disposable database first, configure `apps/web/.env.example` via an ignored local env file, and run from `apps/web`:
+For the full stack, provision a **dedicated** Supabase project (never reuse another product's database), apply the six migrations in order to an empty disposable database first, configure `apps/web/.env.example` via an ignored local env file, and run from `apps/web`:
 
 ```bash
 corepack enable
@@ -82,13 +83,13 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-The service-role key stays server-only. Configure Auth callbacks and email in the dedicated project. The full-stack deployment is not provisioned yet; actual email, production RLS, vendor mutations and admin workflow verification require that infrastructure. The existing full-stack source is not release-ready: its local Node 24 check on 31 December 2026 passed the three authentication-routing tests, but TypeScript reported 83 errors and ESLint reported 121 errors. The main unresolved issues are schema mismatches for reviews, vendor portfolios, quotation states, budgets and notes. Do not deploy the server application by ignoring type or lint errors. The isolated static portfolio deployment does not execute these routes. Do not use real event or customer data in public demos.
+The service-role key stays server-only. Configure Auth callbacks and email in an isolated project. See the [full-stack deployment guide](docs/full-stack-deployment.md) for the migration, storage, deployment and acceptance-test checklist. The original application has passed local TypeScript, lint-error, production-build, HTTP routing and migrated database tests. A dedicated hosted backend has not yet been provisioned; the public link above is still the separate interactive sample workspace. Real signup, email verification, storage uploads and hosted account workflows must be validated before publishing the full stack. Do not use real event or customer data in public demos.
 
 ## Verification
 
 [Demo verification CI](https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/demo-verification.yml) checks the sample model, input validation, task/budget totals, vendor filters, all five demo views at 1440/768/390/320 px, task creation, budget changes, shortlist and simulated inquiries, notes, persistence and reset. Screenshot artifacts are generated from the actual browser run.
 
-The SQL migrations include protections against self-modification of account roles and mismatched event/workspace references. Database tests under `packages/database/tests/` require an isolated database. Hosted account, cross-role, migration, and production recovery exercises are not claimed as verified by the static demo CI.
+The [full-stack verification workflow](https://github.com/shayantanghosh-dev/event-sphere/actions/workflows/full-stack-verification.yml) runs TypeScript, ESLint, authentication-routing tests, all six migrations against an isolated PostgreSQL-compatible engine, production build and public browser smoke tests. Local migration regression covers role escalation, workspace isolation, inquiry and message creation, quotation acceptance, duplicate booking denial, booking transitions, calendar protection and completed-booking reviews. Local production HTTP checks confirmed public pages return 200, protected pages redirect to sign-in, and protected APIs reject anonymous requests. The browser suite was added for CI; local Chromium installation was unavailable. Hosted Auth, Storage, Realtime, deployment and recovery validation remain pending.
 
 ---
 

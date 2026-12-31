@@ -3,16 +3,16 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const budgetItemSchema = z.object({
-  title: z.string().min(1).max(200),
+  name: z.string().min(1).max(200),
   category: z.string().max(100).optional(),
   estimated_amount: z.coerce.number().min(0),
   actual_amount: z.coerce.number().min(0).optional(),
   vendor_name: z.string().max(200).optional(),
   notes: z.string().max(500).optional(),
-  is_paid: z.boolean().default(false),
+  status: z.enum(['planned','paid','cancelled','quoted','booked']).default('planned'),
 })
 
-async function getWorkspaceId(supabase: any, eventId: string, userId: string): Promise<string | null> {
+async function getWorkspaceId(supabase: Awaited<ReturnType<typeof createClient>>, eventId: string, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('event_workspaces')
     .select('id, events!inner(customer_id)')

@@ -4,8 +4,8 @@ import { z } from 'zod'
 
 const sendMessageSchema = z.object({
   content: z.string().min(1).max(5000),
-  type: z.enum(['text', 'file', 'image', 'quote_ref', 'booking_ref']).default('text'),
-  metadata: z.record(z.string(), z.unknown()).optional(),
+  type: z.enum(['text', 'document', 'image', 'quotation_share', 'event_update']).default('text'),
+  metadata: z.record(z.string(), z.json()).optional(),
 })
 
 export async function GET(
@@ -54,13 +54,13 @@ export async function GET(
 
   // Mark messages from the other party as read
   const unreadIds = data
-    ?.filter((m: any) => m.sender_id !== user.id && !m.read_at)
-    .map((m: any) => m.id) ?? []
+    ?.filter((m) => m.sender_id !== user.id && !m.read_at)
+    .map((m) => m.id) ?? []
 
   if (unreadIds.length > 0) {
     await supabase
       .from('messages')
-      .update({ read_at: new Date().toISOString() })
+      .update({ read_at: new Date().toISOString(), is_read: true })
       .in('id', unreadIds)
   }
 
@@ -123,24 +123,6 @@ export async function POST(
   if (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 })
   }
-
-  // Update conversation last_message_at
-  await supabase
-    .from('conversations')
-    .update({ last_message_at: message.created_at })
-    .eq('id', id)
-
-  // Notify recipient
-  const recipientId = conv.customer_id === user.id ? conv.vendor_id : conv.customer_id
-  await supabase.from('notifications').insert({
-    user_id: recipientId,
-    type: 'new_message',
-    title: 'New message',
-    body: parsed.data.content.substring(0, 100),
-    resource_type: 'conversation',
-    resource_id: id,
-    action_url: `/messages/${id}`,
-  })
 
   return NextResponse.json({ success: true, data: message }, { status: 201 })
 }

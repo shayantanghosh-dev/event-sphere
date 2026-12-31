@@ -3,10 +3,10 @@ import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 
 const statusUpdateSchema = z.object({
-  status: z.enum(['sent', 'withdrawn']),
+  status: z.enum(['sent', 'cancelled']),
 })
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -78,7 +78,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const { data: updated, error } = await supabase
     .from('quotations')
-    .update({ status: parsed.data.status, sent_at: parsed.data.status === 'sent' ? new Date().toISOString() : undefined })
+    .update({ status: parsed.data.status })
     .eq('id', id)
     .select()
     .single()

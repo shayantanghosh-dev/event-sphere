@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,9 +8,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-sm">
           <Link href="/" className="flex items-center gap-2 mb-8">
             <div className="h-8 w-8 rounded-lg brand-gradient flex items-center justify-center">
-              <span className="text-white font-bold text-sm">EN</span>
+              <span className="text-white font-bold text-sm">ES</span>
             </div>
-            <span className="font-bold text-xl text-foreground">EventNest</span>
+            <span className="font-bold text-xl text-foreground">Event Sphere</span>
           </Link>
           {children}
         </div>
@@ -27,18 +26,17 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
 
         <div className="relative z-10 text-white text-center max-w-md">
-          <div className="text-6xl mb-6">🎉</div>
           <h2 className="text-3xl font-bold mb-4">Plan Perfect Events</h2>
           <p className="text-white/80 text-lg mb-8">
-            India's most complete event planning platform. Discover vendors, manage budgets, and
+            An event planning and vendor discovery workspace. Discover vendors, manage budgets, and
             coordinate your entire event from one beautiful workspace.
           </p>
 
           <div className="grid grid-cols-3 gap-4 text-center">
             {[
-              { number: '50,000+', label: 'Customers' },
-              { number: '5,000+', label: 'Vendors' },
-              { number: '75,000+', label: 'Events Planned' },
+              { number: 'Plan', label: 'Events' },
+              { number: 'Compare', label: 'Quotes' },
+              { number: 'Track', label: 'Bookings' },
             ].map((stat) => (
               <div key={stat.label} className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
                 <div className="text-2xl font-bold">{stat.number}</div>

@@ -244,7 +244,7 @@ export function VendorSearchPage({ event, categories, initialFilters }: VendorSe
             view === 'grid' ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'
           )}
         >
-          {vendors.map((vendor: any) => (
+          {vendors.map((vendor: React.ComponentProps<typeof VendorCard>['vendor']) => (
             <VendorCard
               key={vendor.id}
               vendor={vendor}

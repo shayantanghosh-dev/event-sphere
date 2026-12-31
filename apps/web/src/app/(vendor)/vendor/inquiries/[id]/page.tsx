@@ -5,16 +5,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatCurrency, formatRelativeTime } from '@/lib/utils'
 import { InquiryActions } from '@/components/vendor/inquiry-actions'
-import { ArrowLeft, Calendar, Users, IndianRupee, MapPin, MessageSquare } from 'lucide-react'
+import { ArrowLeft, Calendar, Users, MapPin } from 'lucide-react'
 
-export const metadata = { title: 'Inquiry Detail — EventNest Vendor' }
+export const metadata = { title: 'Inquiry Detail — Event Sphere Vendor' }
 
-const STATUS_COLORS: Record<string, string> = {
-  pending: 'warning',
+const STATUS_COLORS: Record<string, 'default' | 'warning' | 'success' | 'destructive' | 'secondary'> = {
+  sent: 'warning',
   accepted: 'success',
-  declined: 'destructive',
+  rejected: 'destructive',
   cancelled: 'secondary',
-  quoted: 'default',
+  responded: 'default',
 }
 
 export default async function VendorInquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -37,7 +37,7 @@ export default async function VendorInquiryDetailPage({ params }: { params: Prom
       *,
       events (id, name, type, event_date, city, state, guest_count, budget_total),
       customer:user_profiles!inquiries_customer_id_fkey (id, full_name, avatar_url, phone),
-      quotations (id, status, total_amount, created_at, expires_at, version_number)
+      quotations (id, status, total_amount, created_at, valid_until, version)
     `)
     .eq('id', id)
     .eq('vendor_id', vendorProfile.id)
@@ -45,9 +45,9 @@ export default async function VendorInquiryDetailPage({ params }: { params: Prom
 
   if (!inquiry) notFound()
 
-  const event = inquiry.events as any
-  const customer = inquiry.customer as any
-  const quotations = (inquiry.quotations as any[]) ?? []
+  const event = inquiry.events
+  const customer = inquiry.customer
+  const quotations = inquiry.quotations ?? []
   const latestQuote = quotations[0]
 
   return (
@@ -61,7 +61,7 @@ export default async function VendorInquiryDetailPage({ params }: { params: Prom
             <h1 className="text-xl font-bold">{inquiry.subject}</h1>
             <p className="text-sm text-muted-foreground mt-0.5">{formatRelativeTime(inquiry.created_at)}</p>
           </div>
-          <Badge variant={(STATUS_COLORS[inquiry.status] ?? 'secondary') as any} className="capitalize">
+          <Badge variant={STATUS_COLORS[inquiry.status] ?? 'secondary'} className="capitalize">
             {inquiry.status}
           </Badge>
         </div>
@@ -141,11 +141,11 @@ export default async function VendorInquiryDetailPage({ params }: { params: Prom
             </Link>
           </div>
           <div className="space-y-2">
-            {quotations.map((q: any) => (
+            {quotations.map((q) => (
               <Link key={q.id} href={`/vendor/quotations/${q.id}`}>
                 <div className="flex items-center justify-between py-2 border-b last:border-0 hover:text-primary transition-colors">
                   <div className="text-sm">
-                    <span className="font-medium">Quote v{q.version_number}</span>
+                    <span className="font-medium">Quote v{q.version}</span>
                     <span className="text-muted-foreground ml-2">{formatRelativeTime(q.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-3">

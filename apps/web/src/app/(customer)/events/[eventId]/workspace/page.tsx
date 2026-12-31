@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/server'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
+
 import { formatDate, formatCurrency, getEventTypeLabel } from '@/lib/utils'
 import { WorkspaceAIHealth } from '@/components/customer/workspace-ai-health'
 
@@ -253,7 +253,7 @@ export default async function EventWorkspacePage({ params }: Props) {
             <div className="text-2xl font-bold mb-1">{shortlists?.length ?? 0}</div>
             <p className="text-xs text-muted-foreground mb-3">vendors shortlisted</p>
             <div className="flex gap-1 flex-wrap">
-              {shortlists?.slice(0, 3).map((s: any) => (
+              {shortlists?.slice(0, 3).map((s) => (
                 <Badge key={s.id} variant="outline" className="text-xs">
                   {s.vendor_profiles?.business_name?.split(' ').slice(0, 2).join(' ')}
                 </Badge>
@@ -322,7 +322,7 @@ export default async function EventWorkspacePage({ params }: Props) {
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {inquiries.map((inquiry: any) => (
+              {inquiries.map((inquiry) => (
                 <Link
                   key={inquiry.id}
                   href={`/events/${eventId}/inquiries/${inquiry.id}`}

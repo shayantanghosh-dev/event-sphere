@@ -33,7 +33,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     )
   }
 
-  const updateData: Record<string, unknown> = {}
+  const updateData: import('@/types/database').Database['public']['Tables']['user_profiles']['Update'] = {}
   if (parsed.data.is_suspended !== undefined) updateData.is_suspended = parsed.data.is_suspended
   if (parsed.data.is_active !== undefined) updateData.is_active = parsed.data.is_active
   if (parsed.data.suspension_reason) updateData.suspension_reason = parsed.data.suspension_reason

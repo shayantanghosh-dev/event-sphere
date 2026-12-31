@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { formatCurrency, formatRelativeTime } from '@/lib/utils'
 
-export const metadata = { title: 'Vendor Dashboard — EventNest' }
+export const metadata = { title: 'Vendor Dashboard — Event Sphere' }
 
 export default async function VendorDashboardPage() {
   const supabase = await createClient()
@@ -29,7 +29,7 @@ export default async function VendorDashboardPage() {
       .from('inquiries')
       .select('id, subject, status, created_at, events(name, type), customer_id')
       .eq('vendor_id', vendorProfile.id)
-      .eq('status', 'pending')
+      .eq('status', 'sent')
       .order('created_at', { ascending: false })
       .limit(5),
 
@@ -43,7 +43,7 @@ export default async function VendorDashboardPage() {
 
     supabase
       .from('reviews')
-      .select('id, rating, title, body, created_at, events(name)')
+      .select('id, rating, title, content, created_at, events(name)')
       .eq('vendor_id', vendorProfile.id)
       .order('created_at', { ascending: false })
       .limit(3),
@@ -120,7 +120,7 @@ export default async function VendorDashboardPage() {
             </div>
           ) : (
             <ul className="divide-y">
-              {pendingInquiries.map((inq: any) => (
+              {pendingInquiries.map((inq) => (
                 <li key={inq.id}>
                   <Link
                     href={`/vendor/inquiries/${inq.id}`}
@@ -155,7 +155,7 @@ export default async function VendorDashboardPage() {
             </div>
           ) : (
             <ul className="divide-y">
-              {pendingQuotations.map((q: any) => (
+              {pendingQuotations.map((q) => (
                 <li key={q.id}>
                   <Link
                     href={`/vendor/quotations/${q.id}`}
@@ -166,7 +166,7 @@ export default async function VendorDashboardPage() {
                         {q.quote_number}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {(q.inquiries as any)?.subject} · {formatCurrency(q.total_amount, 'INR', true)}
+                        {q.inquiries?.subject} · {formatCurrency(q.total_amount, 'INR', true)}
                       </p>
                     </div>
                     <Badge variant={q.status === 'viewed' ? 'info' : 'secondary'} className="text-xs shrink-0">
@@ -191,7 +191,7 @@ export default async function VendorDashboardPage() {
             </Button>
           </div>
           <ul className="divide-y">
-            {recentReviews.map((review: any) => (
+            {recentReviews.map((review) => (
               <li key={review.id} className="px-5 py-4">
                 <div className="flex items-center gap-2 mb-1">
                   <div className="flex">
@@ -205,8 +205,8 @@ export default async function VendorDashboardPage() {
                   <span className="text-xs text-muted-foreground">{formatRelativeTime(review.created_at)}</span>
                 </div>
                 {review.title && <p className="text-sm font-medium">{review.title}</p>}
-                {review.body && (
-                  <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{review.body}</p>
+                {review.content && (
+                  <p className="text-sm text-muted-foreground line-clamp-2 mt-0.5">{review.content}</p>
                 )}
               </li>
             ))}

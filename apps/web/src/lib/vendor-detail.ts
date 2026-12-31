@@ -1,0 +1,51 @@
+import { createClient } from '@/lib/supabase/server'
+
+export async function getVendorDetail(slug: string) {
+  const supabase = await createClient()
+
+  const { data: vendor, error } = await supabase
+    .from('vendor_profiles')
+    .select(`
+      *,
+      vendor_category_mappings (
+        is_primary,
+        vendor_categories (id, name, slug, icon)
+      ),
+      vendor_services (
+        id, name, description, pricing_type, base_price, unit,
+        min_guests, max_guests, inclusions, exclusions, is_active, display_order
+      ),
+      vendor_packages (
+        id, name, description, price, currency, event_types,
+        min_guests, max_guests, inclusions, exclusions, is_popular, is_active, display_order
+      ),
+      vendor_portfolio_items (
+        id, title, media_url, media_type, thumbnail_url, event_type, is_featured, display_order
+      )
+    `)
+    .eq('slug', slug)
+    .eq('is_active', true)
+    .is('deleted_at', null)
+    .single()
+
+  if (error || !vendor) return null
+  // Reshape
+  const response = {
+    ...vendor,
+    categories: vendor.vendor_category_mappings
+      ?.map((m) => ({ ...m.vendor_categories, is_primary: m.is_primary }))
+      .filter(Boolean),
+    services: vendor.vendor_services?.filter((s) => s.is_active)
+      .sort((a, b) => a.display_order - b.display_order),
+    packages: vendor.vendor_packages?.filter((p) => p.is_active)
+      .sort((a, b) => a.display_order - b.display_order),
+    portfolio: vendor.vendor_portfolio_items
+      ?.sort((a, b) => a.display_order - b.display_order),
+    vendor_category_mappings: undefined,
+    vendor_services: undefined,
+    vendor_packages: undefined,
+    vendor_portfolio_items: undefined,
+  }
+
+  return response
+}

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { Bell } from 'lucide-react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+
+import { signOut } from '@/lib/auth/actions'
 import { generateInitials } from '@/lib/utils'
 
 interface VendorNavProps {
@@ -16,14 +17,14 @@ export function VendorNav({ user, vendorProfile }: VendorNavProps) {
   return (
     <header className="sticky top-0 z-40 h-14 border-b bg-background/80 backdrop-blur-sm flex items-center px-4 gap-4">
       <Link href="/vendor/dashboard" className="font-bold text-base tracking-tight mr-auto">
-        Event<span className="text-primary">Nest</span>
+        Event <span className="text-primary">Sphere</span>
         <span className="text-muted-foreground font-normal text-sm ml-1">for Vendors</span>
       </Link>
 
-      <Button variant="ghost" size="icon-sm" className="relative">
+      <Button variant="ghost" size="icon-sm" className="relative" asChild><Link href="/vendor/notifications" aria-label="Notifications">
         <Bell className="h-4 w-4" />
         <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary" />
-      </Button>
+      </Link></Button>
 
       <div className="flex items-center gap-2">
         <div className="text-right hidden sm:block">
@@ -41,6 +42,7 @@ export function VendorNav({ user, vendorProfile }: VendorNavProps) {
           </AvatarFallback>
         </Avatar>
       </div>
+      <form action={signOut}><Button variant="outline" size="sm">Sign out</Button></form>
     </header>
   )
 }

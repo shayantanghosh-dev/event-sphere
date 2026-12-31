@@ -12,11 +12,11 @@ export default async function AdminVerificationPage() {
   const { data: vendors } = await supabase
     .from('vendor_profiles')
     .select(`
-      id, business_name, city, state, verification_status, is_active, is_featured,
+      id, business_name, city, state, is_verified, is_active, is_featured,
       years_in_business, team_size, created_at,
-      user_profiles!vendor_profiles_user_id_fkey (full_name, email)
+      user_profiles!vendor_profiles_user_id_fkey (full_name)
     `)
-    .in('verification_status', ['pending', 'unverified'])
+    .eq('is_verified', false)
     .order('created_at', { ascending: true })
 
   return (
@@ -34,12 +34,12 @@ export default async function AdminVerificationPage() {
       )}
 
       <div className="space-y-4">
-        {vendors?.map((v: any) => (
+        {vendors?.map((v) => (
           <div key={v.id} className="bg-card border rounded-xl p-5">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
                 <h3 className="font-semibold">{v.business_name}</h3>
-                <p className="text-sm text-muted-foreground">{v.user_profiles?.full_name} · {v.user_profiles?.email}</p>
+                <p className="text-sm text-muted-foreground">{v.user_profiles?.full_name}</p>
                 <div className="flex gap-3 mt-2 text-xs text-muted-foreground flex-wrap">
                   {v.city && <span>{v.city}, {v.state}</span>}
                   {v.years_in_business && <span>{v.years_in_business} years in business</span>}
@@ -48,10 +48,10 @@ export default async function AdminVerificationPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <Badge variant="warning" className="text-xs capitalize">{v.verification_status}</Badge>
+                <Badge variant="warning" className="text-xs capitalize">Unverified</Badge>
                 <VendorAdminActions
                   vendorId={v.id}
-                  currentStatus={v.verification_status}
+                  currentStatus="pending"
                   isActive={v.is_active}
                   isFeatured={v.is_featured}
                 />

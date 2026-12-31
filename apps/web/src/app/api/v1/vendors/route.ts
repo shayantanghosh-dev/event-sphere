@@ -122,9 +122,9 @@ export async function GET(request: NextRequest) {
   }
 
   // Reshape category data
-  const vendors = data?.map((v: any) => ({
+  const vendors = data?.map((v) => ({
     ...v,
-    categories: v.vendor_category_mappings?.map((m: any) => m.vendor_categories).filter(Boolean) ?? [],
+    categories: v.vendor_category_mappings?.map((m) => m.vendor_categories).filter(Boolean) ?? [],
     vendor_category_mappings: undefined,
   })) ?? []
 

@@ -15,11 +15,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
   let query = supabase
     .from('user_profiles')
-    .select('id, full_name, email, role, is_active, is_suspended, onboarding_completed, created_at', { count: 'exact' })
+    .select('id, full_name, role, is_active, is_suspended, onboarding_completed, created_at', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
-  if (role) query = query.eq('role', role)
+  if (role === 'customer' || role === 'vendor' || role === 'admin') query = query.eq('role', role)
 
   const { data: users, count } = await query
   const totalPages = Math.ceil((count ?? 0) / limit)
@@ -57,11 +57,11 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
             </tr>
           </thead>
           <tbody className="divide-y">
-            {users?.map((u: any) => (
+            {users?.map((u) => (
               <tr key={u.id} className="hover:bg-muted/30 transition-colors">
                 <td className="px-4 py-3">
                   <p className="font-medium">{u.full_name}</p>
-                  <p className="text-xs text-muted-foreground">{u.email}</p>
+                  <p className="text-xs text-muted-foreground">{u.id}</p>
                 </td>
                 <td className="px-4 py-3 capitalize text-muted-foreground">{u.role}</td>
                 <td className="px-4 py-3">

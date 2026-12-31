@@ -1,24 +1,17 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/theme-provider'
 import { QueryProvider } from '@/components/providers/query-provider'
 import { Toaster } from 'sonner'
 import './globals.css'
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-})
-
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://eventnest.in'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
   title: {
-    default: 'EventNest — Plan Your Perfect Event',
-    template: '%s | EventNest',
+    default: 'Event Sphere — Plan Your Perfect Event',
+    template: '%s | Event Sphere',
   },
   description:
-    "India's most complete event planning platform. Discover vendors, manage budgets, send inquiries, and plan events — all in one place.",
+    "An event planning and vendor discovery workspace. Discover vendors, manage budgets, send inquiries, and plan events — all in one place.",
   keywords: [
     'event planning India',
     'wedding vendors',
@@ -31,15 +24,15 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: 'website',
-    siteName: 'EventNest',
-    title: 'EventNest — Plan Your Perfect Event',
-    description: "India's most complete event planning platform.",
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'EventNest' }],
+    siteName: 'Event Sphere',
+    title: 'Event Sphere — Plan Your Perfect Event',
+    description: "An event planning and vendor discovery workspace.",
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Event Sphere' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'EventNest',
-    description: "India's most complete event planning platform.",
+    title: 'Event Sphere',
+    description: "An event planning and vendor discovery workspace.",
     images: ['/og-image.jpg'],
   },
   robots: { index: true, follow: true },
@@ -57,7 +50,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="en" suppressHydrationWarning className={"font-sans"}>
       <body className="min-h-screen bg-background font-sans antialiased">
         <ThemeProvider
           attribute="class"

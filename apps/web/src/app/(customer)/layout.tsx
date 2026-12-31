@@ -22,7 +22,7 @@ export default async function CustomerLayout({ children }: { children: React.Rea
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <CustomerNav profile={profile} />
-      <div className="flex flex-1">
+      <div className="flex flex-col lg:flex-row flex-1">
         <CustomerSidebar />
         <main className="flex-1 min-w-0 p-6 lg:p-8">{children}</main>
       </div>

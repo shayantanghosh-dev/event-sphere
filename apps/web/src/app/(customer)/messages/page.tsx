@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { MessagesInbox } from '@/components/messages/messages-inbox'
 
-export const metadata = { title: 'Messages — EventNest' }
+export const metadata = { title: 'Messages — Event Sphere' }
 
 export default async function MessagesPage() {
   const supabase = await createClient()

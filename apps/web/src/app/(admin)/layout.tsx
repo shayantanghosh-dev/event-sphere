@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
-import { LayoutDashboard, Users, Store, Star, Tag, ShieldCheck, BarChart3, Settings } from 'lucide-react'
+import { LayoutDashboard, Users, Store, Star, Tag, ShieldCheck } from 'lucide-react'
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {/* Sidebar */}
       <aside className="w-56 border-r bg-card flex flex-col shrink-0">
         <div className="p-4 border-b">
-          <p className="font-bold text-sm">EventNest</p>
+          <p className="font-bold text-sm">Event Sphere</p>
           <p className="text-xs text-muted-foreground">Admin Console</p>
         </div>
         <nav className="flex-1 p-3 space-y-1">

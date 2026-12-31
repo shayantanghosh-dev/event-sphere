@@ -6,7 +6,7 @@ interface PageProps {
   params: Promise<{ conversationId: string }>
 }
 
-export const metadata = { title: 'Messages — EventNest' }
+export const metadata = { title: 'Messages — Event Sphere' }
 
 export default async function ConversationPage({ params }: PageProps) {
   const { conversationId } = await params

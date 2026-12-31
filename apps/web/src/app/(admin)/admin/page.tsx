@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
 import { Users, Store, Calendar, Star, AlertCircle, TrendingUp } from 'lucide-react'
-import { formatCurrency } from '@/lib/utils'
 
-export const metadata = { title: 'Admin Dashboard — EventNest' }
 
-async function getStats(supabase: any) {
+export const metadata = { title: 'Admin Dashboard — Event Sphere' }
+
+async function getStats(supabase: Awaited<ReturnType<typeof createClient>>) {
   const [
     { count: totalUsers },
     { count: totalVendors },
@@ -16,11 +16,11 @@ async function getStats(supabase: any) {
   ] = await Promise.all([
     supabase.from('user_profiles').select('*', { count: 'exact', head: true }).eq('role', 'customer'),
     supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }),
-    supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }).eq('verification_status', 'pending'),
+    supabase.from('vendor_profiles').select('*', { count: 'exact', head: true }).eq('is_verified', false),
     supabase.from('events').select('*', { count: 'exact', head: true }).is('deleted_at', null),
     supabase.from('bookings').select('*', { count: 'exact', head: true }),
-    supabase.from('vendor_reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-    supabase.from('vendor_reviews').select('*', { count: 'exact', head: true }).eq('status', 'published'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('is_published', false),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('is_published', true),
   ])
   return { totalUsers, totalVendors, pendingVerification, totalEvents, totalBookings, pendingReviews, totalReviews }
 }
@@ -31,13 +31,13 @@ export default async function AdminDashboardPage() {
 
   const { data: recentVendors } = await supabase
     .from('vendor_profiles')
-    .select('id, business_name, city, verification_status, created_at, is_active')
+    .select('id, business_name, city, is_verified, created_at, is_active')
     .order('created_at', { ascending: false })
     .limit(5)
 
   const { data: recentUsers } = await supabase
     .from('user_profiles')
-    .select('id, full_name, email, role, created_at')
+    .select('id, full_name, role, created_at')
     .order('created_at', { ascending: false })
     .limit(5)
 
@@ -75,18 +75,18 @@ export default async function AdminDashboardPage() {
             <a href="/admin/vendors" className="text-xs text-primary hover:underline">View all</a>
           </div>
           <div className="divide-y">
-            {recentVendors?.map((v: any) => (
+            {recentVendors?.map((v) => (
               <div key={v.id} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <p className="text-sm font-medium">{v.business_name}</p>
                   <p className="text-xs text-muted-foreground">{v.city}</p>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full ${
-                  v.verification_status === 'verified' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
-                  v.verification_status === 'pending' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
+                  v.is_verified ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
+                  
                   'bg-muted text-muted-foreground'
                 }`}>
-                  {v.verification_status ?? 'unverified'}
+                  {v.is_verified ? 'verified' : 'unverified'}
                 </span>
               </div>
             ))}
@@ -100,11 +100,11 @@ export default async function AdminDashboardPage() {
             <a href="/admin/users" className="text-xs text-primary hover:underline">View all</a>
           </div>
           <div className="divide-y">
-            {recentUsers?.map((u: any) => (
+            {recentUsers?.map((u) => (
               <div key={u.id} className="flex items-center justify-between px-5 py-3">
                 <div>
                   <p className="text-sm font-medium">{u.full_name}</p>
-                  <p className="text-xs text-muted-foreground">{u.email}</p>
+                  <p className="text-xs text-muted-foreground">{u.id}</p>
                 </div>
                 <span className="text-xs capitalize text-muted-foreground">{u.role}</span>
               </div>

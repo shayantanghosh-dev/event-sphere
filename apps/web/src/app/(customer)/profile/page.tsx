@@ -1,0 +1,10 @@
+import { redirect } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import { signOut } from '@/lib/auth/actions'
+import { Button } from '@/components/ui/button'
+import { z } from 'zod'
+import { revalidatePath } from 'next/cache'
+async function update(form:FormData){'use server';const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect('/login');const input=z.object({full_name:z.string().trim().min(2).max(120),phone:z.string().max(25)}).safeParse({full_name:form.get('full_name'),phone:form.get('phone')})
+if(!input.success)redirect('/profile?error=invalid');const {error}=await db.from('user_profiles').update({full_name:input.data.full_name,phone:input.data.phone||null}).eq('id',user.id);revalidatePath('/profile');redirect(error?'/profile?error=save':'/profile?saved=1')}
+export default async function Page({searchParams}:{searchParams:Promise<{error?:string;saved?:string}>}){const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)redirect('/login');const {data:p}=await db.from('user_profiles').select('full_name,phone').eq('id',user.id).single();const flags=await searchParams
+return <section className="max-w-xl mx-auto space-y-5"><h1 className="text-2xl font-bold">Your account</h1>{flags.error&&<p role="alert" className="text-destructive">Unable to save changes. Check the fields and try again.</p>}{flags.saved&&<p role="status">Profile updated.</p>}<form action={update} className="border rounded-xl bg-card p-5 space-y-4"><label className="block text-sm">Full name<input name="full_name" defaultValue={p?.full_name??''} required minLength={2} maxLength={120} className="block w-full border p-2 rounded-md mt-1 bg-background"/></label><label className="block text-sm">Phone<input name="phone" type="tel" defaultValue={p?.phone??''} maxLength={25} className="block w-full border p-2 rounded-md mt-1 bg-background"/></label><p className="text-sm text-muted-foreground">Signed in as {user.email}</p><Button type="submit">Save profile</Button></form><form action={signOut}><Button variant="outline" type="submit">Sign out</Button></form></section>}

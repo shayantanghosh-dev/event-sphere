@@ -12,13 +12,15 @@ const NAV_ITEMS = [
   { href: '/vendor/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/vendor/inquiries', icon: MessageSquare, label: 'Inquiries' },
   { href: '/vendor/quotations', icon: FileText, label: 'Quotations' },
+  { href: '/vendor/bookings', icon: Calendar, label: 'Bookings' },
+  { href: '/vendor/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/vendor/reviews', icon: Star, label: 'Reviews' },
   { href: '/vendor/profile', icon: User, label: 'Profile', divider: true },
   { href: '/vendor/services', icon: Briefcase, label: 'Services' },
   { href: '/vendor/packages', icon: Package, label: 'Packages' },
   { href: '/vendor/portfolio', icon: ImageIcon, label: 'Portfolio' },
   { href: '/vendor/availability', icon: Calendar, label: 'Availability' },
-  { href: '/vendor/settings', icon: Settings, label: 'Settings', divider: true },
+  { href: '/vendor/profile', icon: Settings, label: 'Account', divider: true },
 ]
 
 interface VendorSidebarProps {
@@ -29,6 +31,8 @@ export function VendorSidebar({ vendorProfile }: VendorSidebarProps) {
   const pathname = usePathname()
 
   return (
+    <>
+    <nav aria-label="Mobile workspace navigation" className="md:hidden flex gap-1 overflow-x-auto border-b p-2 bg-background">{NAV_ITEMS.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="shrink-0 px-3 py-2 rounded-md text-sm hover:bg-muted">{item.label}</Link>)}</nav>
     <aside className="w-56 border-r shrink-0 hidden md:flex flex-col py-4">
       <nav className="flex-1 px-2 space-y-0.5">
         {NAV_ITEMS.map((item) => {
@@ -65,5 +69,6 @@ export function VendorSidebar({ vendorProfile }: VendorSidebarProps) {
         </div>
       )}
     </aside>
+    </>
   )
 }

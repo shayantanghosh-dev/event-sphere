@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { INDIAN_CITIES, slugify } from '@/lib/utils'
+import { INDIAN_CITIES } from '@/lib/utils'
 
 interface VendorOnboardingProps {
   userId: string
@@ -135,7 +135,7 @@ export function VendorOnboarding({ userId, existingVendorId, categories }: Vendo
         return
       }
 
-      toast.success('Profile created! Welcome to EventNest.')
+      toast.success('Profile created! Welcome to Event Sphere.')
       router.push('/vendor/dashboard')
     } catch {
       toast.error('Something went wrong. Please try again.')
@@ -281,7 +281,7 @@ export function VendorOnboarding({ userId, existingVendorId, categories }: Vendo
                     <button
                       key={opt.value}
                       type="button"
-                      onClick={() => form3.setValue('pricing_type', opt.value as any)}
+                      onClick={() => form3.setValue('pricing_type', opt.value as 'fixed' | 'hourly' | 'per_event' | 'custom' | 'package_only')}
                       className={`w-full flex items-start gap-3 p-4 rounded-xl border-2 text-left transition-all ${
                         form3.watch('pricing_type') === opt.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'
                       }`}

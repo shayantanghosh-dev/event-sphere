@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
-export const metadata = { title: 'Verify Your Email — EventNest' }
+export const metadata = { title: 'Verify Your Email — Event Sphere' }
 
 export default function VerifyEmailPage() {
   return (
@@ -16,7 +16,7 @@ export default function VerifyEmailPage() {
         The link expires in 24 hours.
       </p>
       <p className="text-xs text-muted-foreground mb-8">
-        Can't find it? Check your spam or junk folder.
+        Can&apos;t find it? Check your spam or junk folder.
       </p>
       <Button variant="outline" asChild>
         <Link href="/login">Back to login</Link>

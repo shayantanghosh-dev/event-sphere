@@ -19,6 +19,7 @@ const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/events', icon: Calendar, label: 'My Events' },
   { href: '/vendors', icon: Building2, label: 'Browse Vendors' },
+  { href: '/bookings', icon: Calendar, label: 'Bookings' },
   { href: '/favorites', icon: Heart, label: 'Favorites' },
   { href: '/messages', icon: MessageSquare, label: 'Messages', badge: true },
   { href: '/profile', icon: User, label: 'Profile' },
@@ -28,6 +29,8 @@ export function CustomerSidebar() {
   const pathname = usePathname()
 
   return (
+    <>
+    <nav aria-label="Mobile workspace navigation" className="lg:hidden flex gap-1 overflow-x-auto border-b p-2 bg-background">{navItems.map(item => <Link key={item.href} href={item.href} aria-current={pathname === item.href ? "page" : undefined} className="shrink-0 px-3 py-2 rounded-md text-sm hover:bg-muted">{item.label}</Link>)}</nav>
     <aside className="hidden lg:flex flex-col w-56 border-r bg-background/50 shrink-0 h-[calc(100vh-3.5rem)] sticky top-14 overflow-y-auto">
       <div className="p-4 border-b">
         <Button className="w-full" size="sm" asChild>
@@ -61,7 +64,7 @@ export function CustomerSidebar() {
 
       <div className="p-2 border-t">
         <Link
-          href="/settings"
+          href="/profile"
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
         >
           <Settings className="h-4 w-4" />
@@ -69,5 +72,6 @@ export function CustomerSidebar() {
         </Link>
       </div>
     </aside>
+    </>
   )
 }

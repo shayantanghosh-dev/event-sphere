@@ -49,7 +49,7 @@ export function QuotationBuilder({ inquiryId, inquirySubject, eventName }: Props
   const [saving, setSaving] = useState(false)
   const [sending, setSending] = useState(false)
 
-  function updateItem(id: string, field: keyof LineItem, value: any) {
+  function updateItem<K extends keyof LineItem>(id: string, field: K, value: LineItem[K]) {
     setItems(prev => prev.map(item => {
       if (item.id !== id) return item
       const updated = { ...item, [field]: value }

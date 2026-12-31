@@ -1,0 +1,56 @@
+name: Full-stack verification
+on:
+  push:
+    branches: [master]
+    paths: ['apps/web/**', 'packages/database/**', '.github/workflows/full-stack-verification.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  full-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: build-placeholder
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3010
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned frontend dependencies
+        working-directory: apps/web
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - name: TypeScript, lint and auth routing tests
+        working-directory: apps/web
+        run: |
+          pnpm type-check
+          pnpm lint
+          pnpm test
+      - name: Apply all migrations and test isolation and booking lifecycle
+        working-directory: packages/database/tests
+        run: npm ci && npm test
+      - name: Compile and generate production application
+        working-directory: apps/web
+        run: pnpm build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0 && python -m playwright install --with-deps chromium
+      - name: Smoke-test actual built public screens and authorization redirects
+        working-directory: apps/web
+        run: |
+          pnpm start --hostname 127.0.0.1 --port 3010 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3010/ >/dev/null && break; sleep 1; done
+          SCREENSHOT_DIR=artifacts python tests/public-browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-stack-public-screens
+          path: apps/web/artifacts
+          retention-days: 30

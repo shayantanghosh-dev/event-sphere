@@ -2,7 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { NotesManager } from '@/components/customer/notes-manager'
 
-export const metadata = { title: 'Notes — EventNest' }
+export const metadata = { title: 'Notes — Event Sphere' }
 
 export default async function NotesPage({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = await params

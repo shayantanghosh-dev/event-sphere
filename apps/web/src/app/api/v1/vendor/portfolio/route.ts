@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -19,7 +20,7 @@ export async function GET(_request: NextRequest) {
   if (!vendorId) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('*')
     .eq('vendor_id', vendorId)
     .order('display_order')
@@ -36,20 +37,18 @@ export async function POST(request: NextRequest) {
   const vendorId = await getVendorId(supabase, user.id)
   if (!vendorId) return NextResponse.json({ error: 'Vendor profile not found' }, { status: 404 })
 
-  const body = await request.json()
-  const { media_url, media_type, title, description, event_type, is_featured } = body
-
-  if (!media_url || !media_type) {
-    return NextResponse.json({ success: false, error: 'media_url and media_type are required' }, { status: 422 })
-  }
-
+  const parsed = z.object({media_url:z.string().url(), media_type:z.enum(['image','video']), title:z.string().max(200).optional(), description:z.string().max(2000).optional(), event_type:z.string().max(100).optional(), is_featured:z.boolean().optional()}).safeParse(await request.json().catch(()=>null))
+  if (!parsed.success) return NextResponse.json({ success:false,error:'Invalid portfolio item' },{status:422})
+  const {media_url,media_type,title,description,event_type,is_featured}=parsed.data
+  const expected=process.env.NEXT_PUBLIC_SUPABASE_URL + '/storage/v1/object/public/portfolio/' + vendorId + '/'
+  if(!media_url.startsWith(expected)) return NextResponse.json({error:'Upload media to your portfolio first'},{status:422})
   const { count } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('*', { count: 'exact', head: true })
     .eq('vendor_id', vendorId)
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .insert({
       vendor_id: vendorId,
       media_url,

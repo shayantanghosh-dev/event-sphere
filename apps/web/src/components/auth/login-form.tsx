@@ -42,9 +42,10 @@ export function LoginForm() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Welcome back</h1>
-        <p className="text-muted-foreground mt-1">Sign in to your EventNest account</p>
+        <p className="text-muted-foreground mt-1">Sign in to your Event Sphere account</p>
       </div>
 
+      {process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED === "true" && <>
       <Button
         type="button"
         variant="outline"
@@ -77,6 +78,7 @@ export function LoginForm() {
         <span className="text-xs text-muted-foreground">or</span>
         <Separator className="flex-1" />
       </div>
+      </>}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
@@ -120,6 +122,7 @@ export function LoginForm() {
             <button
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
               onClick={() => setShowPassword((v) => !v)}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

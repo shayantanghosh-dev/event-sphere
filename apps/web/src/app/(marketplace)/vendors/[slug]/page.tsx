@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/server'
+import { getVendorDetail } from '@/lib/vendor-detail'
 import { VendorProfileClient } from '@/components/vendor-profile/vendor-profile-client'
 
 interface PageProps {
@@ -19,14 +20,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .eq('is_active', true)
     .single()
 
-  if (!vendor) return { title: 'Vendor Not Found — EventNest' }
+  if (!vendor) return { title: 'Vendor Not Found — Event Sphere' }
 
   const location = [vendor.city, vendor.state].filter(Boolean).join(', ')
   const description = vendor.tagline ??
-    `${vendor.business_name} — event vendor in ${location}. Book on EventNest.`
+    `${vendor.business_name} — event vendor in ${location}. Book on Event Sphere.`
 
   return {
-    title: `${vendor.business_name} — ${location} | EventNest`,
+    title: `${vendor.business_name} — ${location} | Event Sphere`,
     description,
     openGraph: {
       title: vendor.business_name,
@@ -40,14 +41,8 @@ export default async function VendorProfilePage({ params, searchParams }: PagePr
   const { slug } = await params
   const { event: eventId } = await searchParams
 
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_APP_URL}/api/v1/vendors/${slug}`,
-    { next: { revalidate: 300 } } // ISR: revalidate every 5 minutes
-  )
-
-  if (!res.ok) notFound()
-
-  const { data: vendor } = await res.json()
+  const vendor = await getVendorDetail(slug)
+  if (!vendor) notFound()
 
   // JSON-LD structured data
   const jsonLd = {
@@ -78,7 +73,7 @@ export default async function VendorProfilePage({ params, searchParams }: PagePr
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <VendorProfileClient vendor={vendor} eventId={eventId} />
     </>

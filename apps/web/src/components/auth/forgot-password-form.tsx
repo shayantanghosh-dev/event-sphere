@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
           The link expires in 1 hour.
         </p>
         <p className="text-xs text-muted-foreground mb-6">
-          Didn't receive it? Check your spam folder or{' '}
+          Didn&apos;t receive it? Check your spam folder or{' '}
           <button
             onClick={() => setSent(false)}
             className="text-primary underline"
@@ -70,7 +70,7 @@ export function ForgotPasswordForm() {
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Forgot your password?</h1>
         <p className="text-muted-foreground text-sm mt-2">
-          Enter your email and we'll send you a reset link.
+          Enter your email and we&apos;ll send you a reset link.
         </p>
       </div>
 

@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-async function getVendorId(supabase: any, userId: string): Promise<string | null> {
+async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
   const { data } = await supabase
     .from('vendor_profiles')
     .select('id')
@@ -10,9 +11,9 @@ async function getVendorId(supabase: any, userId: string): Promise<string | null
   return data?.id ?? null
 }
 
-async function ownsItem(supabase: any, vendorId: string, itemId: string): Promise<boolean> {
+async function ownsItem(supabase: Awaited<ReturnType<typeof createClient>>, vendorId: string, itemId: string): Promise<boolean> {
   const { data } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('id')
     .eq('id', itemId)
     .eq('vendor_id', vendorId)
@@ -34,14 +35,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const body = await request.json()
-  const allowed = ['title', 'description', 'event_type', 'is_featured', 'display_order']
-  const updateData: Record<string, unknown> = {}
-  for (const key of allowed) {
-    if (key in body) updateData[key] = body[key]
-  }
+  const parsed = z.object({ title: z.string().max(200).nullable().optional(), description: z.string().max(2000).nullable().optional(), event_type: z.string().max(100).nullable().optional(), is_featured: z.boolean().optional(), display_order: z.number().int().min(0).optional() }).safeParse(body)
+  if (!parsed.success) return NextResponse.json({ error: 'Invalid portfolio item' }, { status: 422 })
+  const updateData = parsed.data
 
   const { data, error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .update(updateData)
     .eq('id', id)
     .select()
@@ -66,13 +65,13 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
 
   // Fetch media_url to delete from storage
   const { data: item } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .select('media_url')
     .eq('id', id)
     .single()
 
   const { error } = await supabase
-    .from('vendor_portfolio')
+    .from('vendor_portfolio_items')
     .delete()
     .eq('id', id)
 

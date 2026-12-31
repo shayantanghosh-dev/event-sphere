@@ -16,7 +16,7 @@ export function QuotationStatusActions({ quotation }: Props) {
 
   if (!['draft', 'sent'].includes(quotation.status)) return null
 
-  async function update(status: 'sent' | 'withdrawn') {
+  async function update(status: 'sent' | 'cancelled') {
     setLoading(status)
     try {
       const res = await fetch(`/api/v1/vendor/quotations/${quotation.id}`, {
@@ -47,8 +47,8 @@ export function QuotationStatusActions({ quotation }: Props) {
         </Button>
       )}
       {quotation.status === 'sent' && (
-        <Button variant="outline" className="text-muted-foreground" onClick={() => update('withdrawn')} disabled={!!loading}>
-          {loading === 'withdrawn' && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+        <Button variant="outline" className="text-muted-foreground" onClick={() => update('cancelled')} disabled={!!loading}>
+          {loading === 'cancelled' && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
           <XCircle className="h-4 w-4 mr-2" />Withdraw
         </Button>
       )}
