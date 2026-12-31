@@ -14,6 +14,10 @@
 
 <p align="center"><a href="#try-the-workspace">Live workspace</a> · <a href="#capabilities">Capabilities</a> · <a href="#architecture">Architecture</a> · <a href="#local-development">Setup</a> · <a href="#verification">Verification</a></p>
 
+[![Event Sphere planning workspace overview](docs/screenshots/overview.jpg)](https://event-sphere-delta-wheat.vercel.app/)
+
+<sub>Actual Chromium screenshot from demo verification, 31 December 2026.</sub>
+
 ## Overview
 
 Event Sphere is an event-planning and vendor marketplace application. Its Next.js monorepo models customer, vendor and administrator roles, event workspaces, inquiries, quotations, conversations and vendor profiles with PostgreSQL and Supabase Auth. The existing full-stack source uses the earlier EventNest product name in some screens.
