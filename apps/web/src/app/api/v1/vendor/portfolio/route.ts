@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
+import { database } from '@/lib/atlas/database'
 import { createClient } from '@/lib/supabase/server'
 
 async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
@@ -41,7 +42,11 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ success:false,error:'Invalid portfolio item' },{status:422})
   const {media_url,media_type,title,description,event_type,is_featured}=parsed.data
   const expected=process.env.NEXT_PUBLIC_SUPABASE_URL + '/storage/v1/object/public/portfolio/' + vendorId + '/'
-  if(!media_url.startsWith(expected)) return NextResponse.json({error:'Upload media to your portfolio first'},{status:422})
+  if(process.env.EVENT_SPHERE_BACKEND==='atlas'){
+    const db=await database()
+    const media=await db.collection('_media').findOne({vendor_id:vendorId,user_id:user.id,public_url:media_url,bytes:{$exists:true}})
+    if(!media||media_type!=='image')return NextResponse.json({error:'Upload a supported portfolio image first'},{status:422})
+  }else if(!media_url.startsWith(expected)) return NextResponse.json({error:'Upload media to your portfolio first'},{status:422})
   const { count } = await supabase
     .from('vendor_portfolio_items')
     .select('*', { count: 'exact', head: true })

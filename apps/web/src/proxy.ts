@@ -1,8 +1,35 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { database } from '@/lib/atlas/database'
+import { createHash } from 'node:crypto'
+import { actorFromToken, SESSION_COOKIE, isActive } from '@/lib/atlas/auth'
 import { isPublicRoute, requiredRole, roleHome } from '@/lib/auth/routing'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  if (process.env.EVENT_SPHERE_BACKEND === 'atlas') {
+    const path=request.nextUrl.pathname
+    const api=path.startsWith('/api/')
+    const go=(p:string)=>NextResponse.redirect(new URL(p,request.url))
+    const denied=(status:number)=>NextResponse.json({error:status===401?'Unauthorized':'Forbidden'},{status})
+    const actor=await actorFromToken(request.cookies.get(SESSION_COOKIE)?.value)
+    if(isPublicRoute(path,request.method)){
+      if(actor&&isActive(actor)&&(path==='/login'||path==='/register'))return go(roleHome(actor.profile.role))
+      return NextResponse.next()
+    }
+    if(!actor)return api?denied(401):go('/login')
+    if(!isActive(actor))return api?denied(403):go('/suspended')
+    if(api&&!['GET','HEAD','OPTIONS'].includes(request.method)){
+      const origin=request.headers.get('origin')
+      if(origin&&origin!==request.nextUrl.origin)return denied(403)
+      const bucket=Math.floor(Date.now()/60000)
+      const key=createHash('sha256').update(actor.user.id+':api:'+bucket).digest('hex')
+      const rate=await (await database()).collection('_rate_limits').findOneAndUpdate({key},{$inc:{count:1},$setOnInsert:{expiresAt:new Date((bucket+2)*60000)}},{upsert:true,returnDocument:'after'})
+      if((rate?.count??100)>60)return NextResponse.json({error:'Too many requests'},{status:429,headers:{'Retry-After':'60'}})
+    }
+    const role=requiredRole(path)
+    if(role&&role!==actor.profile.role)return api?denied(403):go(roleHome(actor.profile.role))
+    return NextResponse.next()
+  }
   let response = NextResponse.next({ request })
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

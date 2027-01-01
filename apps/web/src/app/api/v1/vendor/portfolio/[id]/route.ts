@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
+import { database } from '@/lib/atlas/database'
 import { createClient } from '@/lib/supabase/server'
 
 async function getVendorId(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string | null> {
@@ -78,7 +79,8 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
   if (error) return NextResponse.json({ success: false, error: error.message }, { status: 500 })
 
   // Best-effort: delete from storage
-  if (item?.media_url) {
+  if(process.env.EVENT_SPHERE_BACKEND==='atlas'&&item?.media_url){await (await database()).collection('_media').deleteOne({vendor_id:vendorId,user_id:user.id,public_url:item.media_url})}
+  else if (item?.media_url) {
     const url = new URL(item.media_url)
     const pathParts = url.pathname.split('/object/public/portfolio/')
     if (pathParts.length > 1) {

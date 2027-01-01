@@ -35,6 +35,8 @@ const ROLES = [
 export function RegisterForm({ initialRole = "customer" }: { initialRole?: "customer" | "vendor" }) {
   const [showPassword, setShowPassword] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [recoveryCode,setRecoveryCode]=useState('')
+  const atlas = process.env.NEXT_PUBLIC_EVENT_SPHERE_BACKEND === 'atlas'
 
   const {
     register,
@@ -51,9 +53,10 @@ export function RegisterForm({ initialRole = "customer" }: { initialRole?: "cust
 
   async function onSubmit(data: RegisterInput) {
     const result = await signUp(data)
-    if (result?.error) {
+    if (result && 'error' in result && result.error) {
       toast.error(result.error)
     } else {
+      if(result&&'recoveryCode' in result&&result.recoveryCode)setRecoveryCode(result.recoveryCode)
       setSuccess(true)
     }
   }
@@ -72,12 +75,12 @@ export function RegisterForm({ initialRole = "customer" }: { initialRole?: "cust
         animate={{ opacity: 1, y: 0 }}
         className="text-center space-y-4"
       >
-        <div className="text-5xl">📬</div>
-        <h2 className="text-xl font-bold">Check your inbox</h2>
+        
+        <h2 className="text-xl font-bold">{atlas ? "Account created" : "Check your inbox"}</h2>
         <p className="text-muted-foreground text-sm">
-          We&apos;ve sent a verification link to your email address. Click the link to activate
-          your account and start planning!
+          {atlas ? 'Your portfolio account is ready. Sign in to start planning. Use a unique demo password and fictional event details.' : 'Check your email to activate your account and start planning.'}
         </p>
+        {recoveryCode&&<div className="rounded-lg border p-3 text-left"><p className="font-medium text-sm">Save your one-time account recovery code</p><code className="break-all select-all text-xs">{recoveryCode}</code><p className="text-xs text-muted-foreground mt-2">Email verification is not enabled in this demo. Store the recovery code privately; it is shown only now.</p></div>}
         <Button asChild variant="outline" className="w-full">
           <Link href="/login">Back to Sign In</Link>
         </Button>

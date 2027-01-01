@@ -1,8 +1,11 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { atlasClient } from '@/lib/atlas/query'
 import type { Database } from '@/types/database'
 
 export async function createClient() {
+  if (process.env.EVENT_SPHERE_BACKEND === 'atlas') return await atlasClient() as unknown as SupabaseClient<Database>
   const cookieStore = await cookies()
 
   return createServerClient<Database>(

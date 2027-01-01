@@ -1,0 +1,55 @@
+name: Atlas migration verification
+on:
+  push:
+    branches: [atlas-migration]
+  pull_request:
+    paths: ['apps/web/**','.github/workflows/atlas-verification.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mongo-workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      EVENT_SPHERE_BACKEND: atlas
+      NEXT_PUBLIC_EVENT_SPHERE_BACKEND: atlas
+      MONGODB_URI: mongodb://127.0.0.1:27018/event_sphere?replicaSet=rs0&directConnection=true
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3011
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Start disposable MongoDB replica set
+        run: |
+          docker run -d --name event-sphere-mongo -p 27018:27017 mongo:8.0 --replSet rs0 --bind_ip_all
+          for i in $(seq 1 60); do docker exec event-sphere-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' && break; sleep 1; done
+          docker exec event-sphere-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"127.0.0.1:27017"}]})'
+          for i in $(seq 1 60); do docker exec event-sphere-mongo mongosh --quiet --eval 'if(!db.hello().isWritablePrimary)quit(1)' && break; sleep 1; done
+      - name: Install and verify source
+        working-directory: apps/web
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm type-check
+          pnpm lint
+          pnpm test
+          pnpm build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.62.0 pymongo && python -m playwright install --with-deps chromium
+      - name: Role-based browser and transaction regression
+        working-directory: apps/web
+        run: |
+          pnpm start --hostname 127.0.0.1 --port 3011 > /tmp/event-sphere-server.log 2>&1 &
+          for i in $(seq 1 45); do curl -fsS http://127.0.0.1:3011/ >/dev/null && break; sleep 1; done
+          python tests/atlas-browser.py || { cat /tmp/event-sphere-server.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-browser-screenshots
+          path: apps/web/artifacts
+          retention-days: 14

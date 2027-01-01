@@ -4,6 +4,7 @@ import { roleHome, safeRedirectPath } from '@/lib/auth/routing'
 
 export async function GET(request: Request) {
   const url = new URL(request.url)
+  if(process.env.EVENT_SPHERE_BACKEND==='atlas')return NextResponse.redirect(new URL('/login',url.origin))
   const code = url.searchParams.get('code')
   const next = safeRedirectPath(url.searchParams.get('next'), url.origin)
   function go(path: string) { return NextResponse.redirect(new URL(path, url.origin)) }

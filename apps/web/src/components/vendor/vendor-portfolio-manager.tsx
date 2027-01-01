@@ -48,6 +48,7 @@ export function VendorPortfolioManager({ items: initialItems }: Props) {
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i]
+      if(process.env.NEXT_PUBLIC_EVENT_SPHERE_BACKEND==='atlas'&&(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024)){toast.error('Choose a JPEG, PNG or WebP image up to 2 MB');continue}
       try {
         // 1. Get signed upload URL
         const urlRes = await fetch('/api/v1/vendor/portfolio/upload-url', {
@@ -61,7 +62,7 @@ export function VendorPortfolioManager({ items: initialItems }: Props) {
           continue
         }
 
-        // 2. Upload directly to Supabase Storage
+        // 2. Upload to the configured media endpoint
         const uploadRes = await fetch(urlJson.signed_url, {
           method: 'PUT',
           headers: { 'Content-Type': file.type },

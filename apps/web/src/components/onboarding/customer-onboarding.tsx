@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { INDIAN_CITIES, EVENT_TYPES } from '@/lib/utils'
-import { createClient } from '@/lib/supabase/client'
+import { finishCustomerOnboarding } from '@/lib/auth/actions'
 
 interface CustomerOnboardingProps {
   userId: string
@@ -30,7 +30,6 @@ const slide = {
 
 export function CustomerOnboarding({ userId }: CustomerOnboardingProps) {
   const router = useRouter()
-  const supabase = createClient()
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
   const [loading, setLoading] = useState(false)
@@ -58,16 +57,7 @@ export function CustomerOnboarding({ userId }: CustomerOnboardingProps) {
   async function finish() {
     setLoading(true)
     try {
-      const { error } = await supabase
-        .from('user_profiles')
-        .update({
-          city: city || null,
-          phone: phone || null,
-          onboarding_completed: true,
-          onboarding_step: 3,
-          preferences: { event_types: eventTypes },
-        })
-        .eq('id', userId)
+      const { error } = await finishCustomerOnboarding({city, phone, eventTypes})
 
       if (error) throw error
       toast.success('All set! Let\'s plan your first event.')

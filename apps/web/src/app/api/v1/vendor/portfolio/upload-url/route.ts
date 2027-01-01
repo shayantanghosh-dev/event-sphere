@@ -1,4 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
+import { randomUUID } from 'node:crypto'
+import { database } from '@/lib/atlas/database'
 import { createClient } from '@/lib/supabase/server'
 
 export async function POST(request: NextRequest) {
@@ -19,6 +21,16 @@ export async function POST(request: NextRequest) {
 
   if (!file_name || !content_type) {
     return NextResponse.json({ error: 'file_name and content_type required' }, { status: 422 })
+  }
+
+  if(process.env.EVENT_SPHERE_BACKEND==='atlas'){
+    if(!['image/jpeg','image/png','image/webp'].includes(content_type))return NextResponse.json({error:'The free portfolio supports JPEG, PNG and WebP images up to 2 MB.'},{status:422})
+    const db=await database()
+    if(await db.collection('_media').countDocuments({vendor_id:vendorProfile.id})>=12)return NextResponse.json({error:'Free portfolio image limit reached'},{status:429})
+    const id=randomUUID()
+    const public_url=new URL('/api/v1/media/'+id,request.url).toString()
+    await db.collection('_media').insertOne({id,vendor_id:vendorProfile.id,user_id:user.id,type:content_type,public_url,expiresAt:new Date(Date.now()+10*60*1000)})
+    return NextResponse.json({success:true,signed_url:public_url,public_url,path:id})
   }
 
   const ext = file_name.split('.').pop()?.toLowerCase()

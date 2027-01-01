@@ -1,0 +1,1047 @@
+{
+  "tables": {
+    "user_profiles": {
+      "defaults": {
+        "id": null,
+        "role": null,
+        "full_name": null,
+        "display_name": null,
+        "avatar_url": null,
+        "phone": null,
+        "city": null,
+        "state": null,
+        "country": "India",
+        "bio": null,
+        "is_verified": false,
+        "is_active": true,
+        "is_suspended": false,
+        "suspension_reason": null,
+        "onboarding_completed": false,
+        "onboarding_step": 0,
+        "preferences": {},
+        "metadata": {},
+        "created_at": "@now",
+        "updated_at": "@now",
+        "deleted_at": null
+      },
+      "refs": {},
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "vendor_categories": {
+      "defaults": {
+        "id": "@uuid",
+        "name": null,
+        "slug": null,
+        "description": null,
+        "icon": null,
+        "image_url": null,
+        "is_active": true,
+        "display_order": 0,
+        "metadata": {},
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {},
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "name"
+        ],
+        [
+          "slug"
+        ]
+      ]
+    },
+    "vendor_profiles": {
+      "defaults": {
+        "id": "@uuid",
+        "user_id": null,
+        "business_name": null,
+        "slug": null,
+        "tagline": null,
+        "description": null,
+        "logo_url": null,
+        "cover_image_url": null,
+        "website_url": null,
+        "instagram_url": null,
+        "facebook_url": null,
+        "youtube_url": null,
+        "address": null,
+        "city": null,
+        "state": null,
+        "pincode": null,
+        "service_areas": [],
+        "years_in_business": null,
+        "team_size": null,
+        "languages_spoken": [],
+        "pricing_type": "custom",
+        "base_price": null,
+        "max_price": null,
+        "currency": "INR",
+        "avg_rating": 0,
+        "total_reviews": 0,
+        "total_bookings": 0,
+        "response_rate": 0,
+        "avg_response_time_hours": 0,
+        "is_verified": false,
+        "verification_badge": "none",
+        "is_featured": false,
+        "featured_until": null,
+        "is_active": true,
+        "is_accepting_inquiries": true,
+        "meta_title": null,
+        "meta_description": null,
+        "created_at": "@now",
+        "updated_at": "@now",
+        "deleted_at": null
+      },
+      "refs": {
+        "user_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "user_id"
+        ],
+        [
+          "slug"
+        ]
+      ]
+    },
+    "vendor_category_mappings": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "category_id": null,
+        "is_primary": false,
+        "created_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles",
+        "category_id": "vendor_categories"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "vendor_id",
+          "category_id"
+        ]
+      ]
+    },
+    "vendor_services": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "category_id": null,
+        "name": null,
+        "description": null,
+        "pricing_type": "custom_quote",
+        "base_price": null,
+        "unit": null,
+        "min_guests": null,
+        "max_guests": null,
+        "duration_hours": null,
+        "inclusions": [],
+        "exclusions": [],
+        "is_active": true,
+        "display_order": 0,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles",
+        "category_id": "vendor_categories"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "vendor_packages": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "name": null,
+        "description": null,
+        "price": null,
+        "currency": "INR",
+        "event_types": [],
+        "min_guests": null,
+        "max_guests": null,
+        "inclusions": [],
+        "exclusions": [],
+        "terms": null,
+        "is_popular": false,
+        "is_active": true,
+        "display_order": 0,
+        "service_ids": [],
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "vendor_portfolio_items": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "title": null,
+        "description": null,
+        "media_url": null,
+        "media_type": null,
+        "thumbnail_url": null,
+        "event_type": null,
+        "is_featured": false,
+        "display_order": 0,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "vendor_availability": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "date": null,
+        "status": null,
+        "note": null,
+        "booking_id": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "vendor_id",
+          "date"
+        ]
+      ]
+    },
+    "vendor_verifications": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "status": "pending",
+        "verification_level": "basic",
+        "business_reg_url": null,
+        "gst_certificate_url": null,
+        "pan_card_url": null,
+        "id_proof_url": null,
+        "address_proof_url": null,
+        "additional_docs": [],
+        "reviewed_by": null,
+        "reviewed_at": null,
+        "admin_notes": null,
+        "rejection_reason": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles",
+        "reviewed_by": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "events": {
+      "defaults": {
+        "id": "@uuid",
+        "customer_id": null,
+        "name": null,
+        "type": null,
+        "custom_type": null,
+        "description": null,
+        "event_date": null,
+        "event_end_date": null,
+        "event_time": null,
+        "timezone": "Asia/Kolkata",
+        "venue_name": null,
+        "city": null,
+        "state": null,
+        "country": "India",
+        "address": null,
+        "guest_count": null,
+        "budget_total": null,
+        "budget_currency": "INR",
+        "status": "planning",
+        "is_public": false,
+        "ai_health_score": null,
+        "ai_analyzed_at": null,
+        "cover_image_url": null,
+        "tags": [],
+        "metadata": {},
+        "created_at": "@now",
+        "updated_at": "@now",
+        "deleted_at": null
+      },
+      "refs": {
+        "customer_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "event_workspaces": {
+      "defaults": {
+        "id": "@uuid",
+        "event_id": null,
+        "checklist_generated": false,
+        "budget_allocated": false,
+        "vendors_confirmed": 0,
+        "tasks_completed": 0,
+        "tasks_total": 0,
+        "settings": {},
+        "created_at": "@now",
+        "updated_at": "@now",
+        "budget_utilization_pct": 0,
+        "tasks_completion_pct": 0,
+        "vendors_confirmed_count": 0,
+        "overall_health_score": 0
+      },
+      "refs": {
+        "event_id": "events"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "event_id"
+        ]
+      ]
+    },
+    "budget_categories": {
+      "defaults": {
+        "id": "@uuid",
+        "name": null,
+        "icon": null,
+        "is_default": false,
+        "created_at": "@now"
+      },
+      "refs": {},
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "name"
+        ]
+      ]
+    },
+    "budget_items": {
+      "defaults": {
+        "id": "@uuid",
+        "workspace_id": null,
+        "event_id": null,
+        "budget_category_id": null,
+        "vendor_id": null,
+        "booking_id": null,
+        "name": null,
+        "description": null,
+        "estimated_amount": 0,
+        "actual_amount": null,
+        "status": "planned",
+        "is_ai_suggested": false,
+        "notes": null,
+        "created_at": "@now",
+        "updated_at": "@now",
+        "category": null,
+        "vendor_name": null
+      },
+      "refs": {
+        "workspace_id": "event_workspaces",
+        "event_id": "events",
+        "budget_category_id": "budget_categories",
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "event_tasks": {
+      "defaults": {
+        "id": "@uuid",
+        "workspace_id": null,
+        "event_id": null,
+        "title": null,
+        "description": null,
+        "status": "todo",
+        "priority": "medium",
+        "due_date": null,
+        "category": null,
+        "is_ai_suggested": false,
+        "assigned_to": null,
+        "completed_at": null,
+        "display_order": 0,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "workspace_id": "event_workspaces",
+        "event_id": "events",
+        "assigned_to": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "event_notes": {
+      "defaults": {
+        "id": "@uuid",
+        "workspace_id": null,
+        "event_id": null,
+        "author_id": null,
+        "title": null,
+        "content": null,
+        "is_pinned": false,
+        "tags": [],
+        "created_at": "@now",
+        "updated_at": "@now",
+        "color": "default"
+      },
+      "refs": {
+        "workspace_id": "event_workspaces",
+        "event_id": "events",
+        "author_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "event_vendor_shortlists": {
+      "defaults": {
+        "id": "@uuid",
+        "event_id": null,
+        "vendor_id": null,
+        "category_id": null,
+        "status": "shortlisted",
+        "notes": null,
+        "ai_match_score": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "event_id": "events",
+        "vendor_id": "vendor_profiles",
+        "category_id": "vendor_categories"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "event_id",
+          "vendor_id"
+        ]
+      ]
+    },
+    "vendor_favorites": {
+      "defaults": {
+        "id": "@uuid",
+        "customer_id": null,
+        "vendor_id": null,
+        "created_at": "@now"
+      },
+      "refs": {
+        "customer_id": "user_profiles",
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "customer_id",
+          "vendor_id"
+        ]
+      ]
+    },
+    "inquiries": {
+      "defaults": {
+        "id": "@uuid",
+        "event_id": null,
+        "customer_id": null,
+        "vendor_id": null,
+        "category_id": null,
+        "subject": null,
+        "message": null,
+        "event_date": null,
+        "event_location": null,
+        "guest_count": null,
+        "budget_range_min": null,
+        "budget_range_max": null,
+        "requirements": null,
+        "status": "sent",
+        "ai_lead_score": null,
+        "viewed_at": null,
+        "responded_at": null,
+        "created_at": "@now",
+        "updated_at": "@now",
+        "decline_reason": null
+      },
+      "refs": {
+        "event_id": "events",
+        "customer_id": "user_profiles",
+        "vendor_id": "vendor_profiles",
+        "category_id": "vendor_categories"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "conversations": {
+      "defaults": {
+        "id": "@uuid",
+        "inquiry_id": null,
+        "customer_id": null,
+        "vendor_id": null,
+        "last_message_at": "@now",
+        "last_message_preview": null,
+        "customer_unread": 0,
+        "vendor_unread": 0,
+        "is_archived_by_customer": false,
+        "is_archived_by_vendor": false,
+        "created_at": "@now",
+        "updated_at": "@now",
+        "is_archived": false
+      },
+      "refs": {
+        "inquiry_id": "inquiries",
+        "customer_id": "user_profiles",
+        "vendor_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "inquiry_id"
+        ]
+      ]
+    },
+    "messages": {
+      "defaults": {
+        "id": "@uuid",
+        "conversation_id": null,
+        "sender_id": null,
+        "type": "text",
+        "content": null,
+        "attachment_url": null,
+        "attachment_name": null,
+        "attachment_size": null,
+        "quotation_id": null,
+        "is_read": false,
+        "read_at": null,
+        "is_edited": false,
+        "edited_at": null,
+        "deleted_at": null,
+        "created_at": "@now",
+        "updated_at": "@now",
+        "metadata": null
+      },
+      "refs": {
+        "conversation_id": "conversations",
+        "sender_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "quotations": {
+      "defaults": {
+        "id": "@uuid",
+        "inquiry_id": null,
+        "conversation_id": null,
+        "vendor_id": null,
+        "customer_id": null,
+        "event_id": null,
+        "quote_number": null,
+        "line_items": [],
+        "subtotal": 0,
+        "tax_rate": 0,
+        "tax_amount": 0,
+        "discount_amount": 0,
+        "total_amount": 0,
+        "currency": "INR",
+        "event_date": null,
+        "event_duration": null,
+        "venue_type": null,
+        "guest_count": null,
+        "notes": null,
+        "terms": null,
+        "validity_days": 7,
+        "valid_until": null,
+        "package_id": null,
+        "attachments": [],
+        "ai_analysis": null,
+        "status": "draft",
+        "version": 1,
+        "parent_quotation_id": null,
+        "viewed_at": null,
+        "responded_at": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "inquiry_id": "inquiries",
+        "conversation_id": "conversations",
+        "vendor_id": "vendor_profiles",
+        "customer_id": "user_profiles",
+        "event_id": "events",
+        "package_id": "vendor_packages",
+        "parent_quotation_id": "quotations"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "quote_number"
+        ]
+      ]
+    },
+    "bookings": {
+      "defaults": {
+        "id": "@uuid",
+        "quotation_id": null,
+        "inquiry_id": null,
+        "event_id": null,
+        "customer_id": null,
+        "vendor_id": null,
+        "booking_number": null,
+        "total_amount": null,
+        "paid_amount": 0,
+        "currency": "INR",
+        "event_date": null,
+        "event_start_time": null,
+        "event_end_time": null,
+        "venue_name": null,
+        "venue_address": null,
+        "guest_count": null,
+        "special_requirements": null,
+        "status": "confirmed",
+        "confirmed_at": "@now",
+        "completed_at": null,
+        "cancelled_at": null,
+        "cancellation_reason": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "quotation_id": "quotations",
+        "inquiry_id": "inquiries",
+        "event_id": "events",
+        "customer_id": "user_profiles",
+        "vendor_id": "vendor_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "quotation_id"
+        ],
+        [
+          "booking_number"
+        ],
+        [
+          "inquiry_id"
+        ]
+      ]
+    },
+    "reviews": {
+      "defaults": {
+        "id": "@uuid",
+        "booking_id": null,
+        "customer_id": null,
+        "vendor_id": null,
+        "event_id": null,
+        "rating": null,
+        "title": null,
+        "content": null,
+        "media_urls": [],
+        "rating_quality": null,
+        "rating_communication": null,
+        "rating_value": null,
+        "rating_punctuality": null,
+        "vendor_response": null,
+        "vendor_responded_at": null,
+        "is_published": true,
+        "is_flagged": false,
+        "flag_reason": null,
+        "moderated_by": null,
+        "moderated_at": null,
+        "helpful_count": 0,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "booking_id": "bookings",
+        "customer_id": "user_profiles",
+        "vendor_id": "vendor_profiles",
+        "event_id": "events",
+        "moderated_by": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "booking_id"
+        ]
+      ]
+    },
+    "review_helpful_votes": {
+      "defaults": {
+        "id": "@uuid",
+        "review_id": null,
+        "user_id": null,
+        "created_at": "@now"
+      },
+      "refs": {
+        "review_id": "reviews",
+        "user_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "review_id",
+          "user_id"
+        ]
+      ]
+    },
+    "notifications": {
+      "defaults": {
+        "id": "@uuid",
+        "user_id": null,
+        "type": null,
+        "title": null,
+        "body": null,
+        "icon": null,
+        "resource_type": null,
+        "resource_id": null,
+        "action_url": null,
+        "is_read": false,
+        "read_at": null,
+        "email_sent": false,
+        "email_sent_at": null,
+        "created_at": "@now"
+      },
+      "refs": {
+        "user_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "subscription_plans": {
+      "defaults": {
+        "id": "@uuid",
+        "name": null,
+        "display_name": null,
+        "description": null,
+        "price_monthly": 0,
+        "price_yearly": null,
+        "currency": "INR",
+        "max_listings": 1,
+        "max_leads_monthly": 5,
+        "max_portfolio_items": 10,
+        "features": {},
+        "is_active": true,
+        "display_order": 0,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {},
+      "unique": [
+        [
+          "id"
+        ],
+        [
+          "name"
+        ]
+      ]
+    },
+    "vendor_subscriptions": {
+      "defaults": {
+        "id": "@uuid",
+        "vendor_id": null,
+        "plan_id": null,
+        "status": "active",
+        "current_period_start": null,
+        "current_period_end": null,
+        "razorpay_subscription_id": null,
+        "razorpay_customer_id": null,
+        "leads_used_this_period": 0,
+        "cancelled_at": null,
+        "cancellation_reason": null,
+        "created_at": "@now",
+        "updated_at": "@now"
+      },
+      "refs": {
+        "vendor_id": "vendor_profiles",
+        "plan_id": "subscription_plans"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    },
+    "audit_logs": {
+      "defaults": {
+        "id": "@uuid",
+        "actor_id": null,
+        "actor_role": null,
+        "action": null,
+        "resource_type": null,
+        "resource_id": null,
+        "old_values": null,
+        "new_values": null,
+        "user_agent": null,
+        "created_at": "@now"
+      },
+      "refs": {
+        "actor_id": "user_profiles"
+      },
+      "unique": [
+        [
+          "id"
+        ]
+      ]
+    }
+  },
+  "seeds": {
+    "vendor_categories": [
+      {
+        "name": "Venues",
+        "slug": "venues",
+        "description": "Banquet halls, farmhouses, resorts, rooftops",
+        "icon": "MapPin",
+        "display_order": 1
+      },
+      {
+        "name": "Catering",
+        "slug": "catering",
+        "description": "Full catering, live counters, dessert stations",
+        "icon": "UtensilsCrossed",
+        "display_order": 2
+      },
+      {
+        "name": "Photography",
+        "slug": "photography",
+        "description": "Wedding, candid, pre-wedding photography",
+        "icon": "Camera",
+        "display_order": 3
+      },
+      {
+        "name": "Videography",
+        "slug": "videography",
+        "description": "Cinematic films, documentary, drone footage",
+        "icon": "Video",
+        "display_order": 4
+      },
+      {
+        "name": "Decoration",
+        "slug": "decoration",
+        "description": "Floral, theme, lighting, backdrop decoration",
+        "icon": "Flower2",
+        "display_order": 5
+      },
+      {
+        "name": "Music & DJ",
+        "slug": "music-dj",
+        "description": "DJ services, live bands, orchestras",
+        "icon": "Music",
+        "display_order": 6
+      },
+      {
+        "name": "Makeup & Beauty",
+        "slug": "makeup-beauty",
+        "description": "Bridal makeup, grooming, hair styling",
+        "icon": "Sparkles",
+        "display_order": 7
+      },
+      {
+        "name": "Event Planning",
+        "slug": "event-planning",
+        "description": "Full event planners, day coordinators",
+        "icon": "ClipboardList",
+        "display_order": 8
+      },
+      {
+        "name": "Transportation",
+        "slug": "transportation",
+        "description": "Vintage cars, luxury fleets, shuttle services",
+        "icon": "Car",
+        "display_order": 9
+      },
+      {
+        "name": "Rentals",
+        "slug": "rentals",
+        "description": "Furniture, tents, equipment rental",
+        "icon": "Package",
+        "display_order": 10
+      },
+      {
+        "name": "Sound & Lighting",
+        "slug": "sound-lighting",
+        "description": "PA systems, stage lighting, AV equipment",
+        "icon": "Speaker",
+        "display_order": 11
+      },
+      {
+        "name": "Entertainment",
+        "slug": "entertainment",
+        "description": "Anchors, hosts, performers, magicians",
+        "icon": "Star",
+        "display_order": 12
+      },
+      {
+        "name": "Florist",
+        "slug": "florist",
+        "description": "Fresh arrangements, centerpieces, bouquets",
+        "icon": "Flower",
+        "display_order": 13
+      },
+      {
+        "name": "Invitation Design",
+        "slug": "invitation-design",
+        "description": "Digital and print invitations, stationery",
+        "icon": "Mail",
+        "display_order": 14
+      },
+      {
+        "name": "Security",
+        "slug": "security",
+        "description": "Event security, crowd management",
+        "icon": "Shield",
+        "display_order": 15
+      },
+      {
+        "name": "Wedding Design",
+        "slug": "wedding-design",
+        "description": "Mandap design, mehendi, sangeet decoration",
+        "icon": "Heart",
+        "display_order": 16
+      },
+      {
+        "name": "Honeymoon & Travel",
+        "slug": "honeymoon-travel",
+        "description": "Travel packages, hotel bookings",
+        "icon": "Plane",
+        "display_order": 17
+      }
+    ],
+    "budget_categories": [
+      {
+        "name": "Venue",
+        "icon": "MapPin",
+        "is_default": true
+      },
+      {
+        "name": "Catering",
+        "icon": "UtensilsCrossed",
+        "is_default": true
+      },
+      {
+        "name": "Photography",
+        "icon": "Camera",
+        "is_default": true
+      },
+      {
+        "name": "Videography",
+        "icon": "Video",
+        "is_default": true
+      },
+      {
+        "name": "Decoration",
+        "icon": "Flower2",
+        "is_default": true
+      },
+      {
+        "name": "Music & Entertainment",
+        "icon": "Music",
+        "is_default": true
+      },
+      {
+        "name": "Makeup & Beauty",
+        "icon": "Sparkles",
+        "is_default": true
+      },
+      {
+        "name": "Transportation",
+        "icon": "Car",
+        "is_default": true
+      },
+      {
+        "name": "Invitations & Stationery",
+        "icon": "Mail",
+        "is_default": true
+      },
+      {
+        "name": "Attire & Accessories",
+        "icon": "ShoppingBag",
+        "is_default": true
+      },
+      {
+        "name": "Gifts & Favors",
+        "icon": "Gift",
+        "is_default": true
+      },
+      {
+        "name": "Miscellaneous",
+        "icon": "Package",
+        "is_default": true
+      }
+    ]
+  }
+}

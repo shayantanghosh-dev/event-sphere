@@ -25,7 +25,7 @@ export default async function MarketplaceLayout({ children }: { children: React.
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link href="/" className="font-bold text-lg tracking-tight">
-            Event<span className="text-primary">Nest</span>
+            Event<span className="text-primary">Sphere</span>
           </Link>
           <nav className="flex items-center gap-3">
             {user && profile ? (

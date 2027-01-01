@@ -1,11 +1,9 @@
 'use client'
 
-import type { RealtimeChannel } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Send, Loader2, MessageSquare } from 'lucide-react'
-import { createClient } from '@/lib/supabase/client'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -27,7 +25,6 @@ interface MessagesInboxProps {
 
 export function MessagesInbox({ currentUserId, currentUser, activeConversationId, basePath = "/messages" }: MessagesInboxProps) {
   const router = useRouter()
-  const supabase = createClient()
 
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [convLoading, setConvLoading] = useState(true)
@@ -37,7 +34,6 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
-  const channelRef = useRef<RealtimeChannel | null>(null)
 
   // Load conversations list
   useEffect(() => {
@@ -61,42 +57,21 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
       .finally(() => setMsgLoading(false))
   }, [activeId])
 
-  // Realtime subscription for new messages
+  // Poll only while a conversation is active and the page is visible, using the authorized API.
   useEffect(() => {
     if (!activeId) return
-
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current)
+    let cancelled=false
+    async function refresh() {
+      if(document.visibilityState!=='visible')return
+      try {
+        const res=await fetch(`/api/v1/conversations/${activeId}/messages`,{cache:'no-store'})
+        const json=await res.json()
+        if(!cancelled&&res.ok&&json.success)setMessages(json.data)
+      } catch { /* Retry on next poll. */ }
     }
-
-    const channel = supabase
-      .channel(`messages:${activeId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'messages',
-          filter: `conversation_id=eq.${activeId}`,
-        },
-        async (payload) => {
-          // Fetch with sender profile
-          const { data: msg } = await supabase
-            .from('messages')
-            .select('*, sender:user_profiles!messages_sender_id_fkey (id, full_name, avatar_url)')
-            .eq('id', payload.new.id)
-            .single()
-
-          if (msg) {
-            setMessages((prev) => prev.some(m => m.id === msg.id) ? prev : [...prev, msg])
-          }
-        }
-      )
-      .subscribe()
-
-    channelRef.current = channel
-    return () => { supabase.removeChannel(channel) }
-  }, [activeId, supabase])
+    const timer=setInterval(refresh,8000)
+    return ()=>{cancelled=true;clearInterval(timer)}
+  }, [activeId])
 
   // Scroll to bottom on new messages
   useEffect(() => {
@@ -120,7 +95,7 @@ export function MessagesInbox({ currentUserId, currentUser, activeConversationId
 
       if (!res.ok) {
         setInput(content) // restore on failure
-      }
+      } else if (json.data) { setMessages(prev=>prev.some(m=>m.id===json.data.id)?prev:[...prev,json.data]) }
     } finally {
       setSending(false)
     }
